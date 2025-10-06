@@ -31,7 +31,6 @@ function Badge({
   asChild = false,
   ...props
 }) {
-   { asChild?: boolean }) {
   const Comp = asChild ? Slot : 'span'
 
   return (
@@ -44,5 +43,6 @@ function Badge({
 }
 
 export { Badge, badgeVariants }
+
 
 
