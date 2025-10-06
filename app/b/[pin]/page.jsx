@@ -1,0 +1,315 @@
+"use client"
+
+import Squares from "@/components/squares"
+import Navbar from "@/components/landing/navbar"
+import Footer from "@/components/landing/footer"
+import { db } from "@/lib/db"
+import { collection, addDoc, getDocs, limit, query, where, serverTimestamp } from "firebase/firestore"
+import { useEffect, useMemo, useState } from "react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useAuth } from "@/lib/auth-provider"
+import { useParams } from "next/navigation"
+
+export default function BusinessBookingPage() {
+  const params = useParams()
+  const pin = params?.pin
+  const { user } = useAuth()
+  const [business, setBusiness] = useState(null)
+  const [services, setServices] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [selectedService, setSelectedService] = useState("")
+  const [selectedTime, setSelectedTime] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [userData, setUserData] = useState(null)
+
+  // Cargar datos del usuario si está autenticado
+  useEffect(() => {
+    const loadUserData = async () => {
+      if (!user) {
+        setUserData(null)
+        return
+      }
+      try {
+        const userDoc = await getDoc(doc(db, "users", user.uid))
+        if (userDoc.exists()) {
+          setUserData(userDoc.data())
+        }
+      } catch (error) {
+        console.error("Error loading user data:", error)
+      }
+    }
+    loadUserData()
+  }, [user])
+
+  useEffect(() => {
+    const load = async () => {
+      if (!pin) return
+      setLoading(true)
+      const q = query(collection(db, "businesses"), where("code", "==", pin), limit(1))
+      const snap = await getDocs(q)
+      const data = snap.docs.map((d) => ({ id: d.id, ...d.data() }))[0]
+      setBusiness(data || null)
+      setServices(data?.services || [])
+      setLoading(false)
+    }
+    load()
+  }, [pin])
+
+  const [existingAppointments, setExistingAppointments] = useState([])
+
+  // Cargar citas existentes
+  useEffect(() => {
+    const loadAppointments = async () => {
+      if (!business?.id) return
+      const q = query(collection(db, "appointments"), where("businessId", "==", business.id))
+      const snap = await getDocs(q)
+      const appointments = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      setExistingAppointments(appointments)
+    }
+    loadAppointments()
+  }, [business?.id])
+
+  const timeOptions = useMemo(() => {
+    if (!business?.schedule) return []
+
+    const now = new Date()
+    const list = []
+    const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+
+    // Generar slots para los próximos 30 días
+    for (let dayOffset = 0; dayOffset < 30; dayOffset++) {
+      const date = new Date(now)
+      date.setDate(date.getDate() + dayOffset)
+      date.setHours(0, 0, 0, 0)
+
+      const dayName = dayNames[date.getDay()]
+      const daySchedule = business.schedule[dayName]
+
+      if (!daySchedule?.enabled) continue
+
+      const [startHour, startMin] = daySchedule.startTime.split(':').map(Number)
+      const [endHour, endMin] = daySchedule.endTime.split(':').map(Number)
+
+      const startTime = new Date(date)
+      startTime.setHours(startHour, startMin, 0, 0)
+
+      const endTime = new Date(date)
+      endTime.setHours(endHour, endMin, 0, 0)
+
+      // Generar slots de 30 minutos
+      for (let slot = startTime; slot < endTime; slot.setMinutes(slot.getMinutes() + 30)) {
+        // Solo incluir slots futuros
+        if (slot > now) {
+          // Verificar si el slot está ocupado
+          const slotEnd = new Date(slot.getTime() + 30 * 60000)
+          const isOccupied = existingAppointments.some(apt => {
+            const aptStart = new Date(apt.startsAt)
+            const aptEnd = new Date(apt.endsAt)
+            return apt.status === 'scheduled' &&
+                   ((slot >= aptStart && slot < aptEnd) ||
+                    (slotEnd > aptStart && slotEnd <= aptEnd) ||
+                    (slot <= aptStart && slotEnd >= aptEnd))
+          })
+
+          if (!isOccupied) {
+            list.push({
+              value: slot.toISOString(),
+              label: slot.toLocaleString('es-ES', {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit'
+              })
+            })
+          }
+        }
+      }
+    }
+
+    return list
+  }, [business?.schedule, existingAppointments])
+
+  const handleCreate = async (e) => {
+    e.preventDefault()
+    if (!user) {
+      alert("🔒 Debes iniciar sesión para hacer reservas.\n\nRegístrate gratis para continuar.")
+      window.location.href = "/registro"
+      return
+    }
+    if (!selectedService || !selectedTime) {
+      alert("Selecciona un servicio y horario")
+      return
+    }
+
+    setIsSubmitting(true)
+    try {
+      const form = e.currentTarget
+      const serviceId = selectedService
+      const clientName = form.clientName.value
+      const clientPhone = form.clientPhone.value
+      const clientEmail = form.clientEmail.value
+      const startsAtISO = selectedTime
+      const duration = Number(services.find((s) => s.id === serviceId)?.durationMinutes || 30)
+      const endsAt = new Date(new Date(startsAtISO).getTime() + duration * 60000).toISOString()
+
+      // Verificar que la fecha sea futura
+      if (new Date(startsAtISO) <= new Date()) {
+        alert("No puedes reservar en el pasado. Elige una fecha futura.")
+        return
+      }
+
+      await addDoc(collection(db, "appointments"), {
+        businessId: business.id,
+        client: { name: clientName, phone: clientPhone, email: clientEmail, uid: user.uid },
+        serviceId,
+        startsAt: startsAtISO,
+        endsAt,
+        status: "scheduled",
+        createdAt: serverTimestamp(),
+      })
+      form.reset()
+      setSelectedService("")
+      setSelectedTime("")
+      alert("¡Reserva creada exitosamente!")
+    } catch (error) {
+      console.error("Error creating appointment:", error)
+      alert("Error al crear la reserva. Intenta de nuevo.")
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="relative min-h-screen">
+      <div className="fixed inset-0 z-0">
+        <Squares direction="diagonal" speed={0.3} squareSize={56} borderColor="rgba(112,74,240,0.06)" hoverFillColor="rgba(112,74,240,0.03)" />
+      </div>
+      <div className="relative z-10">
+        <Navbar />
+        <main className="pt-20 px-4 max-w-3xl mx-auto">
+          <h1 className="text-3xl font-bold mb-4">Reservar en {business?.name || 'PIN: ' + pin}</h1>
+          {loading ? (
+            <p className="text-muted-foreground">Cargando...</p>
+          ) : !business ? (
+            <p className="text-destructive">Negocio no encontrado</p>
+          ) : (
+            <Card>
+              <CardHeader>
+                <CardTitle>Crear reserva</CardTitle>
+                {!user ? (
+                  <div className="bg-muted border border-border rounded-lg p-3">
+                    <p className="text-sm text-muted-foreground">
+                      🔒 <strong>Inicia sesión requerido</strong><br/>
+                      Debes tener una cuenta para hacer reservas. Es gratis y rápido.
+                    </p>
+                    <div className="flex gap-2 mt-2">
+                      <Button size="sm" onClick={() => window.location.href = "/registro"}>
+                        Registrarse
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={() => window.location.href = "/login"}>
+                        Iniciar sesión
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-sm text-green-600 dark:text-green-400">
+                    ✅ Datos pre-rellenados desde tu cuenta
+                  </p>
+                )}
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {!user && (
+                    <div className="md:col-span-2 bg-muted border border-border rounded-lg p-4 text-center">
+                      <p className="text-sm text-muted-foreground mb-2">
+                        🔒 Formulario bloqueado
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Inicia sesión para desbloquear el formulario de reservas
+                      </p>
+                    </div>
+                  )}
+                  <div className="md:col-span-2">
+                    <label className="text-sm font-medium">Servicio</label>
+                    <Select value={selectedService} onValueChange={setSelectedService} required disabled={!user}>
+                      <SelectTrigger className="mt-1">
+                        <SelectValue placeholder="Selecciona un servicio" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {services.length === 0 ? (
+                          <SelectItem value="" disabled>No hay servicios configurados</SelectItem>
+                        ) : (
+                          services.map((s) => (
+                            <SelectItem key={s.id} value={s.id}>
+                              {s.name} · {s.durationMinutes}m {s.price ? `· $${s.price.toLocaleString()}` : ''}
+                            </SelectItem>
+                          ))
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="text-sm font-medium">Fecha y hora</label>
+                    <Select value={selectedTime} onValueChange={setSelectedTime} required disabled={!user}>
+                      <SelectTrigger className="mt-1">
+                        <SelectValue placeholder="Selecciona fecha y hora" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {timeOptions.map((t) => (
+                          <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium">Nombre</label>
+                    <Input 
+                      name="clientName" 
+                      placeholder="Tu nombre" 
+                      className="mt-1" 
+                      defaultValue={userData?.name || ""}
+                      disabled={!user}
+                      required 
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium">Teléfono</label>
+                    <Input 
+                      name="clientPhone" 
+                      placeholder="300 000 0000" 
+                      className="mt-1" 
+                      defaultValue={userData?.phone || ""}
+                      disabled={!user}
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="text-sm font-medium">Email</label>
+                    <Input 
+                      name="clientEmail" 
+                      type="email" 
+                      placeholder="tu@email.com" 
+                      className="mt-1" 
+                      defaultValue={userData?.email || ""}
+                      disabled={!user}
+                      required 
+                    />
+                  </div>
+                  <div className="md:col-span-2 flex items-end">
+                    <Button type="submit" className="w-full" disabled={isSubmitting || !user}>
+                      {!user ? "Inicia sesión para reservar" : isSubmitting ? "Creando reserva..." : "Reservar"}
+                    </Button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+          )}
+        </main>
+        <Footer />
+      </div>
+    </div>
+  )
+}

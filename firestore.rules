@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() { return request.auth != null }
+    function isAdmin() { return isSignedIn() && request.auth.token.role == 'admin' }
+    function isOwner(business) { return isSignedIn() && business.data.ownerUid == request.auth.uid }
+
+    // Users self document
+    match /users/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow create: if isSignedIn() && request.auth.uid == uid;
+      allow update: if isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Public business lookup by slug (read-only)
+    match /businesses/{businessId} {
+      allow read: if true;
+      // Sólo usuarios autenticados que han pagado pueden crear negocios
+      allow create: if isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.paid == true;
+      // Sólo el dueño puede actualizar/borrar
+      allow update, delete: if isSignedIn() && isOwner(resource);
+    }
+
+    // Appointments: clients can create for a business; admins/owners manage their business
+    match /appointments/{appointmentId} {
+      // Cualquier usuario autenticado puede crear una cita; validamos campos mínimos
+      allow create: if isSignedIn() && request.resource.data.businessId is string
+        && request.resource.data.client.name is string
+        && request.resource.data.startsAt is string;
+      // Lectura para autenticados (admin/cliente)
+      allow read: if isSignedIn();
+      // El dueño del negocio puede actualizar/cancelar las citas de sus negocios
+      allow update, delete: if isSignedIn() && 
+        get(/databases/$(database)/documents/businesses/$(resource.data.businessId)).data.ownerUid == request.auth.uid;
+    }
+
+    // Reminders only managed by admins
+    match /reminders/{reminderId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+  }
+}
+
+
