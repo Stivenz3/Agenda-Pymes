@@ -53,10 +53,30 @@ export default function BusinessBookingPage() {
       }
       setLoading(true)
       try {
+        console.log("Loading business with PIN:", pin)
         const q = query(collection(db, "businesses"), where("code", "==", pin), limit(1))
         const snap = await getDocs(q)
+        console.log("Query result:", snap.docs.length, "documents found")
+        
+        if (snap.empty) {
+          console.log("No business found with PIN:", pin)
+          setBusiness(null)
+          setServices([])
+          return
+        }
+        
         const data = snap.docs.map((d) => ({ id: d.id, ...d.data() }))[0]
-        setBusiness(data || null)
+        console.log("Business data:", data)
+        
+        // Validar que el negocio tenga los datos mínimos
+        if (!data || !data.name) {
+          console.error("Business data is invalid:", data)
+          setBusiness(null)
+          setServices([])
+          return
+        }
+        
+        setBusiness(data)
         setServices(data?.services || [])
       } catch (error) {
         console.error("Error loading business:", error)
@@ -74,11 +94,16 @@ export default function BusinessBookingPage() {
   // Cargar citas existentes
   useEffect(() => {
     const loadAppointments = async () => {
-      if (!business?.id) return
+      if (!business?.id) {
+        console.log("No business ID, skipping appointments load")
+        return
+      }
       try {
+        console.log("Loading appointments for business:", business.id)
         const q = query(collection(db, "appointments"), where("businessId", "==", business.id))
         const snap = await getDocs(q)
         const appointments = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        console.log("Loaded appointments:", appointments.length)
         setExistingAppointments(appointments)
       } catch (error) {
         console.error("Error loading appointments:", error)
@@ -235,9 +260,15 @@ export default function BusinessBookingPage() {
         <main className="pt-20 px-4 max-w-3xl mx-auto pb-20">
           <h1 className="text-3xl font-bold mb-4">Reservar en {business?.name || 'PIN: ' + pin}</h1>
           {loading ? (
-            <p className="text-muted-foreground">Cargando...</p>
+            <div className="text-center py-8">
+              <p className="text-muted-foreground">Cargando negocio con PIN: {pin}...</p>
+            </div>
           ) : !business ? (
-            <p className="text-destructive">Negocio no encontrado</p>
+            <div className="text-center py-8">
+              <p className="text-destructive text-lg font-semibold mb-2">❌ Negocio no encontrado</p>
+              <p className="text-muted-foreground mb-4">No se encontró un negocio con el PIN: {pin}</p>
+              <p className="text-sm text-muted-foreground">Verifica que el PIN sea correcto o contacta al negocio.</p>
+            </div>
           ) : (
             <Card>
               <CardHeader>
