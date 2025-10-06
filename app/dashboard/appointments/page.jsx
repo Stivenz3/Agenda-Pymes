@@ -56,6 +56,7 @@ export default function AppointmentsPage() {
       try {
         const a = items.find(x => x.id === appointmentId)
         if (a) {
+          // Notificar al cliente
           await sendNotificationEvent({
             event: "appointment_confirmed",
             toEmail: a.clientEmail || undefined,
@@ -66,6 +67,32 @@ export default function AppointmentsPage() {
               dateText: (a.startsAt?.toDate ? a.startsAt.toDate() : new Date(a.startsAt)).toLocaleString("es-CO", { timeZone: a.timezone || "America/Bogota" })
             }
           })
+
+          // Notificar al dueño del negocio
+          if (a.businessId) {
+            try {
+              const bizDoc = await getDoc(doc(db, "businesses", a.businessId))
+              const biz = bizDoc.exists() ? bizDoc.data() : null
+              if (biz?.ownerUid) {
+                const ownerDoc = await getDoc(doc(db, "users", biz.ownerUid))
+                const owner = ownerDoc.exists() ? ownerDoc.data() : null
+                if (owner) {
+                  await sendNotificationEvent({
+                    event: "appointment_confirmed",
+                    toEmail: owner.email || undefined,
+                    toPhone: (owner.phone || "").replace(/\D/g, "") || undefined,
+                    data: {
+                      businessName: a.businessName,
+                      serviceName: a.serviceName,
+                      dateText: (a.startsAt?.toDate ? a.startsAt.toDate() : new Date(a.startsAt)).toLocaleString("es-CO", { timeZone: a.timezone || "America/Bogota" })
+                    }
+                  })
+                }
+              }
+            } catch (e) {
+              console.error("notify owner appointment_confirmed error", e)
+            }
+          }
         }
       } catch (e) {
         console.error("notify appointment_confirmed error", e)
@@ -270,6 +297,7 @@ export default function AppointmentsPage() {
       try {
         const a = items.find(x => x.id === appointmentId)
         if (a) {
+          // Notificar al cliente
           await sendNotificationEvent({
             event: "appointment_cancelled_by_business",
             toEmail: a.clientEmail || undefined,
@@ -280,6 +308,32 @@ export default function AppointmentsPage() {
               dateText: (a.startsAt?.toDate ? a.startsAt.toDate() : new Date(a.startsAt)).toLocaleString("es-CO", { timeZone: a.timezone || "America/Bogota" })
             }
           })
+
+          // Notificar al dueño
+          if (a.businessId) {
+            try {
+              const bizDoc = await getDoc(doc(db, "businesses", a.businessId))
+              const biz = bizDoc.exists() ? bizDoc.data() : null
+              if (biz?.ownerUid) {
+                const ownerDoc = await getDoc(doc(db, "users", biz.ownerUid))
+                const owner = ownerDoc.exists() ? ownerDoc.data() : null
+                if (owner) {
+                  await sendNotificationEvent({
+                    event: "appointment_cancelled_by_business",
+                    toEmail: owner.email || undefined,
+                    toPhone: (owner.phone || "").replace(/\D/g, "") || undefined,
+                    data: {
+                      businessName: a.businessName,
+                      reason: a.cancelReason || "",
+                      dateText: (a.startsAt?.toDate ? a.startsAt.toDate() : new Date(a.startsAt)).toLocaleString("es-CO", { timeZone: a.timezone || "America/Bogota" })
+                    }
+                  })
+                }
+              }
+            } catch (e) {
+              console.error("notify owner appointment_cancelled_by_business error", e)
+            }
+          }
         }
       } catch (e) {
         console.error("notify appointment_cancelled_by_business error", e)
