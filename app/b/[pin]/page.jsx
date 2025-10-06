@@ -46,14 +46,24 @@ export default function BusinessBookingPage() {
 
   useEffect(() => {
     const load = async () => {
-      if (!pin) return
+      if (!pin) {
+        setLoading(false)
+        return
+      }
       setLoading(true)
-      const q = query(collection(db, "businesses"), where("code", "==", pin), limit(1))
-      const snap = await getDocs(q)
-      const data = snap.docs.map((d) => ({ id: d.id, ...d.data() }))[0]
-      setBusiness(data || null)
-      setServices(data?.services || [])
-      setLoading(false)
+      try {
+        const q = query(collection(db, "businesses"), where("code", "==", pin), limit(1))
+        const snap = await getDocs(q)
+        const data = snap.docs.map((d) => ({ id: d.id, ...d.data() }))[0]
+        setBusiness(data || null)
+        setServices(data?.services || [])
+      } catch (error) {
+        console.error("Error loading business:", error)
+        setBusiness(null)
+        setServices([])
+      } finally {
+        setLoading(false)
+      }
     }
     load()
   }, [pin])
@@ -64,10 +74,15 @@ export default function BusinessBookingPage() {
   useEffect(() => {
     const loadAppointments = async () => {
       if (!business?.id) return
-      const q = query(collection(db, "appointments"), where("businessId", "==", business.id))
-      const snap = await getDocs(q)
-      const appointments = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-      setExistingAppointments(appointments)
+      try {
+        const q = query(collection(db, "appointments"), where("businessId", "==", business.id))
+        const snap = await getDocs(q)
+        const appointments = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        setExistingAppointments(appointments)
+      } catch (error) {
+        console.error("Error loading appointments:", error)
+        setExistingAppointments([])
+      }
     }
     loadAppointments()
   }, [business?.id])
