@@ -16,6 +16,14 @@ RESEND_FROM="Agenda‑T <notificaciones@agendapyme.app>"
 # WhatsApp Cloud API (Meta)
 WHATSAPP_TOKEN=REPLACE_ME
 WHATSAPP_PHONE_ID=REPLACE_ME
+
+# SMTP fallback (si no tienes dominio)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=tu_correo@gmail.com
+SMTP_PASS=contraseña_de_aplicación
+SMTP_FROM=tu_correo@gmail.com
 ```
 
 ### Obtener credenciales

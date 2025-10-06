@@ -1,4 +1,5 @@
 import { Resend } from "resend"
+import nodemailer from "nodemailer"
 
 // WhatsApp Cloud API helper
 async function sendWhatsAppMessage({ phone, body }) {
@@ -113,18 +114,33 @@ export async function POST(req) {
 
     const results = { email: null, whatsapp: null }
 
-    // Email via Resend
+    // Email via Resend o SMTP (fallback)
     if (toEmail) {
       const apiKey = process.env.RESEND_API_KEY
-      if (!apiKey) throw new Error("Falta RESEND_API_KEY")
-      const resend = new Resend(apiKey)
-      const resp = await resend.emails.send({
-        from: process.env.RESEND_FROM || "onboarding@resend.dev",
-        to: toEmail,
-        subject: title,
-        html,
-      })
-      results.email = resp?.id || true
+      if (apiKey) {
+        const resend = new Resend(apiKey)
+        const resp = await resend.emails.send({
+          from: process.env.RESEND_FROM || "onboarding@resend.dev",
+          to: toEmail,
+          subject: title,
+          html,
+        })
+        results.email = resp?.id || true
+      } else if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
+        const transporter = nodemailer.createTransport({
+          host: process.env.SMTP_HOST,
+          port: Number(process.env.SMTP_PORT || 587),
+          secure: String(process.env.SMTP_SECURE || "false").toLowerCase() === "true",
+          auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+        })
+        const info = await transporter.sendMail({
+          from: process.env.SMTP_FROM || process.env.SMTP_USER,
+          to: toEmail,
+          subject: title,
+          html,
+        })
+        results.email = info?.messageId || true
+      }
     }
 
     // WhatsApp via Cloud API
