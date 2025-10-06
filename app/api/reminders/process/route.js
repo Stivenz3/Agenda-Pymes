@@ -1,6 +1,6 @@
 // Mini job: recorrer citas próximas y enviar recordatorios por email
 import { Resend } from "resend"
-import { db } from "@/lib/db"
+import { db } from "../../../lib/db"
 import { collection, getDocs, query, where } from "firebase/firestore"
 
 export async function POST() {
