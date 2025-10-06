@@ -4,7 +4,7 @@ import Squares from "@/components/squares"
 import Navbar from "@/components/landing/navbar"
 import Footer from "@/components/landing/footer"
 import { db } from "@/lib/db"
-import { collection, addDoc, getDocs, limit, query, where, serverTimestamp } from "firebase/firestore"
+import { collection, addDoc, getDocs, limit, query, where, serverTimestamp, getDoc, doc } from "firebase/firestore"
 import { useEffect, useMemo, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -162,19 +162,44 @@ export default function BusinessBookingPage() {
         return
       }
 
-      await addDoc(collection(db, "appointments"), {
+      // Validar que todos los campos requeridos estén presentes
+      if (!business?.id || !business?.name) {
+        alert("Error: Información del negocio incompleta.")
+        return
+      }
+
+      const appointmentData = {
         businessId: business.id,
-        client: { name: clientName, phone: clientPhone, email: clientEmail, uid: user.uid },
+        businessName: business.name || "Negocio",
+        businessAddress: business.address || "Dirección no disponible",
+        client: { name: clientName, phone: clientPhone, email: clientEmail, uid: user?.uid || null },
+        clientName: clientName,
+        clientPhone: clientPhone,
+        clientEmail: clientEmail,
         serviceId,
+        serviceName: services.find((s) => s.id === serviceId)?.name || "Servicio",
+        date: new Date(startsAtISO),
         startsAt: startsAtISO,
         endsAt,
-        status: "scheduled",
+        status: "pending",
         createdAt: serverTimestamp(),
-      })
+      }
+
+      // Solo agregar clientId si el usuario está logueado
+      if (user?.uid) {
+        appointmentData.clientId = user.uid
+      }
+
+      await addDoc(collection(db, "appointments"), appointmentData)
       form.reset()
       setSelectedService("")
       setSelectedTime("")
-      alert("¡Reserva creada exitosamente!")
+      alert("¡Reserva creada exitosamente! Redirigiendo a tus citas...")
+      
+      // Redirigir a Mis Citas después de crear la reserva
+      setTimeout(() => {
+        window.location.href = "/mis-citas"
+      }, 1500)
     } catch (error) {
       console.error("Error creating appointment:", error)
       alert("Error al crear la reserva. Intenta de nuevo.")
@@ -222,7 +247,7 @@ export default function BusinessBookingPage() {
                   </div>
                 ) : (
                   <p className="text-sm text-green-600 dark:text-green-400">
-                    ✅ Datos pre-rellenados desde tu cuenta
+                    
                   </p>
                 )}
               </CardHeader>

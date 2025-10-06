@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 export default function PagoPage() {
   const { user } = useAuth()
   const isDevelopment = process.env.NODE_ENV === 'development'
+  const isProduction = process.env.NODE_ENV === 'production'
 
   const handlePay = async () => {
     // TODO: Implementar ePayco real
@@ -62,22 +63,23 @@ export default function PagoPage() {
                 💳 Pagar con ePayco - $2
               </Button>
               
-              {/* Botón de testing - solo visible en desarrollo */}
-              {isDevelopment && (
-                <>
-                  <div className="my-4 text-center">
-                    <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">DESARROLLO</span>
-                  </div>
-                  
-                  <Button onClick={handleMock} disabled={!user} variant="outline" className="w-full text-orange-600 border-orange-200 hover:bg-orange-50">
-                    🧪 Simular pago (solo testing)
-                  </Button>
-                  
-                  <p className="text-xs text-muted-foreground mt-3 text-center">
-                    Este botón solo aparece en desarrollo
-                  </p>
-                </>
-              )}
+              {/* Botón de testing - visible en desarrollo y producción */}
+              <div className="my-4 text-center">
+                <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
+                  {isDevelopment ? 'DESARROLLO' : 'TESTING'}
+                </span>
+              </div>
+              
+              <Button onClick={handleMock} disabled={!user} variant="outline" className="w-full text-orange-600 border-orange-200 hover:bg-orange-50">
+                🧪 Simular pago (testing)
+              </Button>
+              
+              <p className="text-xs text-muted-foreground mt-3 text-center">
+                {isDevelopment 
+                  ? 'Este botón solo aparece en desarrollo' 
+                  : 'Botón temporal hasta implementar ePayco completamente'
+                }
+              </p>
               
               {!user && <p className="text-xs text-muted-foreground mt-2">Inicia sesión para continuar.</p>}
             </CardContent>

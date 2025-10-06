@@ -29,9 +29,18 @@ service cloud.firestore {
         && request.resource.data.startsAt is string;
       // Lectura para autenticados (admin/cliente)
       allow read: if isSignedIn();
-      // El dueño del negocio puede actualizar/cancelar las citas de sus negocios
-      allow update, delete: if isSignedIn() && 
+      // El dueño del negocio puede actualizar las citas de sus negocios
+      allow update: if isSignedIn() && 
         get(/databases/$(database)/documents/businesses/$(resource.data.businessId)).data.ownerUid == request.auth.uid;
+      // El dueño del negocio puede eliminar solo citas completadas o canceladas
+      allow delete: if isSignedIn() && 
+        get(/databases/$(database)/documents/businesses/$(resource.data.businessId)).data.ownerUid == request.auth.uid &&
+        (resource.data.status == "completed" || resource.data.status == "cancelled");
+      // El cliente puede cancelar su propia cita (solo si tiene clientId y es el mismo usuario)
+      allow update: if isSignedIn() && 
+        resource.data.clientId == request.auth.uid &&
+        request.resource.data.status == "cancelled" &&
+        request.resource.data.cancelledBy == "client";
     }
 
     // Reminders only managed by admins

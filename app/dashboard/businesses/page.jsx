@@ -219,11 +219,12 @@ export default function BusinessesPage() {
               ) : items.length === 0 ? (
                 <p className="text-muted-foreground">No tienes negocios creados.</p>
               ) : (
-                <ul className="divide-y">
+                <div className="space-y-4">
                   {items.map((b) => (
-                    <li key={b.id} className="py-3">
-                      <div className="flex items-center justify-between">
-                        <div>
+                    <div key={b.id} className="border rounded-lg p-4 bg-card">
+                      {/* Header con nombre y botón editar */}
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex-1">
                           {editingName?.id === b.id ? (
                             <EditNameForm 
                               business={b} 
@@ -231,8 +232,8 @@ export default function BusinessesPage() {
                               onCancel={() => setEditingName(null)} 
                             />
                           ) : (
-                            <div className="flex items-center gap-2">
-                              <p className="font-medium">{b.name}</p>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h3 className="font-semibold text-lg text-foreground">{b.name}</h3>
                               <button 
                                 onClick={() => setEditingName(b)}
                                 className="text-xs text-muted-foreground hover:text-primary underline"
@@ -241,47 +242,66 @@ export default function BusinessesPage() {
                               </button>
                             </div>
                           )}
-                          <p className="text-sm text-muted-foreground">PIN: {b.code || 'Sin PIN'}</p>
-                          <div className="mt-1">
-                            {b.code ? (
-                              <div className="flex items-center gap-2">
-                                <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded border border-primary/20">
-                                  🔒 PIN: {b.code}
-                                </span>
-                                <span className="text-xs text-muted-foreground">(Permanente)</span>
-                              </div>
-                            ) : (
-                              <span className="text-xs bg-muted text-muted-foreground px-2 py-1 rounded border border-border">
-                                Sin PIN - <button onClick={() => generateCodeForBusiness(b.id)} className="underline font-medium text-primary hover:text-primary/80">Generar PIN</button>
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <button onClick={() => setEditingServices(b)} className="text-sm underline">Servicios</button>
-                          <Link href={`/b/${b.code}`} className="text-sm text-primary underline">Ver público</Link>
-                          {b.code && (
-                            <button 
-                              onClick={() => {
-                                const message = `Reserva en ${b.name}!\n\n🔗 Link directo: agendat.vercel.app/b/${b.code}\n\nO ve a: agendat.vercel.app/reservar\nIngresa el PIN: ${b.code}`
-                                navigator.clipboard.writeText(message)
-                                alert('Mensaje copiado al portapapeles!')
-                              }}
-                              className="text-sm text-green-600 underline"
-                            >
-                              Copiar mensaje
-                            </button>
-                          )}
                         </div>
                       </div>
+
+                      {/* PIN Section */}
+                      <div className="mb-4">
+                        {b.code ? (
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="inline-flex items-center gap-1 text-sm bg-primary/10 text-primary px-3 py-2 rounded-lg border border-primary/20 font-medium">
+                                🔒 PIN: {b.code}
+                              </span>
+                              <span className="text-xs text-muted-foreground">(Permanente)</span>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="bg-muted/50 border border-border rounded-lg p-3">
+                            <span className="text-sm text-muted-foreground">
+                              Sin PIN - <button onClick={() => generateCodeForBusiness(b.id)} className="underline font-medium text-primary hover:text-primary/80">Generar PIN</button>
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Actions */}
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <button 
+                          onClick={() => setEditingServices(b)} 
+                          className="flex-1 px-4 py-2 text-sm bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/80 transition-colors"
+                        >
+                          ⚙️ Servicios
+                        </button>
+                        <Link 
+                          href={`/b/${b.code}`} 
+                          className="flex-1 px-4 py-2 text-sm bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-center"
+                        >
+                          👁️ Ver público
+                        </Link>
+                        {b.code && (
+                          <button 
+                            onClick={() => {
+                              const message = `Reserva en ${b.name}!\n\n🔗 Link directo: agendat.vercel.app/b/${b.code}\n\nO ve a: agendat.vercel.app/reservar\nIngresa el PIN: ${b.code}`
+                              navigator.clipboard.writeText(message)
+                              alert('Mensaje copiado al portapapeles!')
+                            }}
+                            className="flex-1 px-4 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                          >
+                            📋 Copiar mensaje
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Service Editor */}
                       {editingServices?.id === b.id && (
-                        <div className="mt-3 border rounded-md p-3">
+                        <div className="mt-4 border rounded-lg p-4 bg-muted/30">
                           <ServiceEditor business={b} onClose={() => setEditingServices(null)} onSaved={load} />
                         </div>
                       )}
-                    </li>
+                    </div>
                   ))}
-                </ul>
+                </div>
               )}
             </CardContent>
           </Card>

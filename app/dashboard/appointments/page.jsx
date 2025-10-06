@@ -4,7 +4,7 @@ import Squares from "@/components/squares"
 import Navbar from "@/components/landing/navbar"
 import Footer from "@/components/landing/footer"
 import { db } from "@/lib/db"
-import { collection, addDoc, query, where, getDocs, serverTimestamp, doc, getDoc, updateDoc, deleteDoc } from "firebase/firestore"
+import { collection, addDoc, query, where, getDocs, serverTimestamp, doc, getDoc, updateDoc, deleteDoc, onSnapshot, orderBy } from "firebase/firestore"
 import { useAuth } from "@/lib/auth-provider"
 import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -23,6 +23,40 @@ export default function AppointmentsPage() {
   const [selectedTime, setSelectedTime] = useState("")
   const [services, setServices] = useState([])
   const [timeOptions, setTimeOptions] = useState([])
+  const [userData, setUserData] = useState(null)
+
+  // Cargar datos del usuario para verificar si es premium
+  useEffect(() => {
+    const loadUserData = async () => {
+      if (!user) {
+        setUserData(null)
+        return
+      }
+      try {
+        const userDoc = await getDoc(doc(db, "users", user.uid))
+        if (userDoc.exists()) {
+          setUserData(userDoc.data())
+        }
+      } catch (error) {
+        console.error("Error loading user data:", error)
+      }
+    }
+    loadUserData()
+  }, [user])
+
+  const handleConfirmAppointment = async (appointmentId) => {
+    try {
+      await updateDoc(doc(db, "appointments", appointmentId), {
+        status: "confirmed",
+        confirmedAt: serverTimestamp()
+      })
+      alert("Cita confirmada exitosamente")
+    } catch (error) {
+      console.error("Error confirming appointment:", error)
+      alert("Error al confirmar la cita")
+    }
+  }
+
 
   const load = async () => {
     if (!user) return
@@ -40,23 +74,33 @@ export default function AppointmentsPage() {
       return
     }
     
-    // Obtener todas las citas de los negocios del usuario
-    const allAppointments = []
-    for (const business of userBusinesses) {
-      const appointmentQ = query(collection(db, "appointments"), where("businessId", "==", business.id))
-      const appointmentSnap = await getDocs(appointmentQ)
-      const businessAppointments = appointmentSnap.docs.map((d) => ({ 
-        id: d.id, 
-        ...d.data(),
-        businessName: business.name 
-      }))
-      allAppointments.push(...businessAppointments)
-    }
+    // Configurar listener en tiempo real para todas las citas de los negocios del usuario
+    const businessIds = userBusinesses.map(b => b.id)
+    const appointmentQ = query(
+      collection(db, "appointments"),
+      where("businessId", "in", businessIds)
+    )
     
-    // Ordenar por fecha de inicio
-    allAppointments.sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt))
-    setItems(allAppointments)
-    setLoading(false)
+    const unsubscribe = onSnapshot(appointmentQ, (snapshot) => {
+      const allAppointments = []
+      snapshot.forEach((doc) => {
+        const appointment = { id: doc.id, ...doc.data() }
+        // Agregar el nombre del negocio
+        const business = userBusinesses.find(b => b.id === appointment.businessId)
+        if (business) {
+          appointment.businessName = business.name
+        }
+        allAppointments.push(appointment)
+      })
+      
+      // Ordenar por fecha de inicio
+      allAppointments.sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt))
+      setItems(allAppointments)
+      setLoading(false)
+    })
+    
+    // Retornar función de limpieza
+    return unsubscribe
   }
 
   // Cargar servicios y horarios cuando se selecciona un negocio
@@ -109,7 +153,7 @@ export default function AppointmentsPage() {
               const isOccupied = items.some(apt => {
                 const aptStart = new Date(apt.startsAt)
                 const aptEnd = new Date(apt.endsAt)
-                return apt.status === 'scheduled' && 
+                return apt.status === 'confirmed' && 
                        ((slot >= aptStart && slot < aptEnd) || 
                         (slotEnd > aptStart && slotEnd <= aptEnd) ||
                         (slot <= aptStart && slotEnd >= aptEnd))
@@ -139,7 +183,18 @@ export default function AppointmentsPage() {
   }, [selectedBusiness, businesses, items])
 
   useEffect(() => {
-    load()
+    let unsubscribe
+    const setupListener = async () => {
+      unsubscribe = await load()
+    }
+    
+    setupListener()
+    
+    return () => {
+      if (unsubscribe) {
+        unsubscribe()
+      }
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.uid])
 
@@ -164,23 +219,43 @@ export default function AppointmentsPage() {
       serviceId: selectedService,
       startsAt: startsAtISO,
       endsAt,
-      status: "scheduled",
+      status: "confirmed",
       createdAt: serverTimestamp(),
     })
     form.reset()
     setSelectedBusiness("")
     setSelectedService("")
     setSelectedTime("")
-    await load()
+    // No necesitamos recargar manualmente, el listener en tiempo real se encarga
   }
 
   const handleCancelAppointment = async (appointmentId) => {
-    if (confirm("¿Estás seguro de que quieres cancelar esta cita?")) {
-      await updateDoc(doc(db, "appointments", appointmentId), { 
+    if (!confirm("¿Estás seguro de que quieres cancelar esta cita?")) return
+    
+    try {
+      await updateDoc(doc(db, "appointments", appointmentId), {
         status: "cancelled",
-        cancelledAt: serverTimestamp()
+        cancelledAt: serverTimestamp(),
+        cancelledBy: "business"
       })
-      await load()
+      alert("Cita cancelada exitosamente")
+      // No necesitamos recargar manualmente, el listener en tiempo real se encarga
+    } catch (error) {
+      console.error("Error cancelling appointment:", error)
+      alert("Error al cancelar la cita")
+    }
+  }
+
+  const handleDeleteAppointment = async (appointmentId) => {
+    if (!confirm("¿Estás seguro de que quieres eliminar permanentemente esta cita? Esta acción no se puede deshacer.")) return
+    
+    try {
+      await deleteDoc(doc(db, "appointments", appointmentId))
+      alert("Cita eliminada exitosamente")
+      // No necesitamos recargar manualmente, el listener en tiempo real se encarga
+    } catch (error) {
+      console.error("Error deleting appointment:", error)
+      alert("Error al eliminar la cita")
     }
   }
 
@@ -189,7 +264,7 @@ export default function AppointmentsPage() {
       status: "completed",
       completedAt: serverTimestamp()
     })
-    await load()
+    // No necesitamos recargar manualmente, el listener en tiempo real se encarga
   }
 
   // Función para marcar citas como completadas automáticamente
@@ -197,7 +272,7 @@ export default function AppointmentsPage() {
     const checkCompletedAppointments = async () => {
       const now = new Date()
       for (const appointment of items) {
-        if (appointment.status === 'scheduled' && new Date(appointment.endsAt) < now) {
+        if (appointment.status === 'confirmed' && new Date(appointment.endsAt) < now) {
           await updateDoc(doc(db, "appointments", appointment.id), { 
             status: "completed",
             completedAt: serverTimestamp()
@@ -205,8 +280,8 @@ export default function AppointmentsPage() {
         }
       }
       // Recargar después de actualizar
-      if (items.some(apt => apt.status === 'scheduled' && new Date(apt.endsAt) < new Date())) {
-        await load()
+      if (items.some(apt => apt.status === 'confirmed' && new Date(apt.endsAt) < new Date())) {
+        // No necesitamos recargar manualmente, el listener en tiempo real se encarga
       }
     }
     
@@ -215,6 +290,68 @@ export default function AppointmentsPage() {
     const interval = setInterval(checkCompletedAppointments, 60000)
     return () => clearInterval(interval)
   }, [items])
+
+  // Verificar acceso - solo usuarios premium pueden ver esta página
+  if (!user) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="pt-20 px-4 max-w-4xl mx-auto flex-1 pb-20">
+          <div className="text-center py-12">
+            <h1 className="text-2xl font-bold mb-4">Acceso requerido</h1>
+            <p className="text-muted-foreground mb-6">
+              Necesitas iniciar sesión para acceder a esta página.
+            </p>
+            <Button asChild>
+              <a href="/login">Iniciar sesión</a>
+            </Button>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    )
+  }
+
+  // Mostrar loading mientras se cargan los datos del usuario
+  if (loading || (user && userData === null)) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="pt-20 px-4 max-w-4xl mx-auto flex-1 pb-20">
+          <div className="text-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+            <p className="text-muted-foreground mt-4">Cargando...</p>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    )
+  }
+
+  if (userData && !userData.paid) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="pt-20 px-4 max-w-4xl mx-auto flex-1 pb-20">
+          <div className="text-center py-12">
+            <h1 className="text-2xl font-bold mb-4">Acceso Premium requerido</h1>
+            <p className="text-muted-foreground mb-6">
+              Esta página es solo para dueños de negocios. Como cliente, puedes ver tus citas en la sección "Mis Citas".
+            </p>
+            <div className="flex gap-4 justify-center">
+              <Button asChild>
+                <a href="/mis-citas">Ver mis citas</a>
+              </Button>
+              <Button asChild variant="outline">
+                <a href="/pago">Crear negocio ($2)</a>
+              </Button>
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    )
+  }
 
   return (
     <div className="relative min-h-screen">
@@ -225,7 +362,7 @@ export default function AppointmentsPage() {
         <Navbar />
         <main className="pt-20 px-4 max-w-5xl mx-auto pb-20">
           <div className="flex items-center justify-between mb-6">
-            <h1 className="text-3xl font-bold">Citas</h1>
+            <h1 className="text-3xl font-bold">Administrar Citas</h1>
             <Link href="/dashboard" className="text-sm text-primary underline">Volver al panel</Link>
           </div>
 
@@ -328,7 +465,8 @@ export default function AppointmentsPage() {
                   {items.map((a) => {
                     const isPast = new Date(a.endsAt) < new Date()
                     const statusColor = {
-                      scheduled: isPast ? 'text-orange-600' : 'text-blue-600',
+                      pending: 'text-yellow-600',
+                      confirmed: isPast ? 'text-orange-600' : 'text-green-600',
                       completed: 'text-green-600',
                       cancelled: 'text-red-600'
                     }
@@ -351,8 +489,9 @@ export default function AppointmentsPage() {
                             <p className="text-sm text-muted-foreground">
                               {a.businessName} · 
                               <span className={`font-medium ${statusColor[a.status] || 'text-gray-600'}`}>
-                                {a.status === 'scheduled' && isPast ? 'Vencida' : 
-                                 a.status === 'scheduled' ? 'Programada' :
+                                {a.status === 'pending' ? 'Pendiente' :
+                                 a.status === 'confirmed' && isPast ? 'Vencida' :
+                                 a.status === 'confirmed' ? 'Confirmada' :
                                  a.status === 'completed' ? 'Completada' :
                                  a.status === 'cancelled' ? 'Cancelada' : a.status}
                               </span>
@@ -363,9 +502,39 @@ export default function AppointmentsPage() {
                             {a.client?.email && (
                               <p className="text-sm text-muted-foreground">Email: {a.client.email}</p>
                             )}
+                            {a.status === 'cancelled' && a.cancelReason && (
+                              <div className="mt-2 p-3 bg-destructive/5 border border-destructive/20 rounded-lg text-sm">
+                                <p className="font-medium text-destructive mb-1">Motivo de cancelación:</p>
+                                <p className="text-foreground mb-2">{a.cancelReason}</p>
+                                {a.cancelledBy === 'client' && (
+                                  <p className="text-muted-foreground text-xs">Cancelada por el cliente</p>
+                                )}
+                                {a.cancelledBy === 'business' && (
+                                  <p className="text-muted-foreground text-xs">Cancelada por el negocio</p>
+                                )}
+                              </div>
+                            )}
                           </div>
                           <div className="flex gap-2">
-                            {a.status === 'scheduled' && (
+                            {a.status === 'pending' && (
+                              <>
+                                <Button 
+                                  size="sm" 
+                                  onClick={() => handleConfirmAppointment(a.id)}
+                                  className="bg-green-600 hover:bg-green-700"
+                                >
+                                  Confirmar
+                                </Button>
+                                <Button 
+                                  size="sm" 
+                                  variant="destructive" 
+                                  onClick={() => handleCancelAppointment(a.id)}
+                                >
+                                  Cancelar
+                                </Button>
+                              </>
+                            )}
+                            {a.status === 'confirmed' && (
                               <>
                                 <Button 
                                   size="sm" 
@@ -382,6 +551,16 @@ export default function AppointmentsPage() {
                                   Cancelar
                                 </Button>
                               </>
+                            )}
+                            {(a.status === 'completed' || a.status === 'cancelled') && (
+                              <Button 
+                                size="sm" 
+                                variant="destructive" 
+                                onClick={() => handleDeleteAppointment(a.id)}
+                                className="bg-red-600 hover:bg-red-700"
+                              >
+                                Eliminar
+                              </Button>
                             )}
                           </div>
                         </div>
