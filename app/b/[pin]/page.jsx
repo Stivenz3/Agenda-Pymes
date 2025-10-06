@@ -185,6 +185,18 @@ export default function BusinessBookingPage() {
       alert("Selecciona un servicio y horario")
       return
     }
+    
+    // Validar que no sea el placeholder de "no services"
+    if (selectedService === "no-services") {
+      alert("Este negocio no tiene servicios configurados. Contacta al administrador.")
+      return
+    }
+    
+    // Validar que haya servicios disponibles
+    if (services.length === 0) {
+      alert("Este negocio no tiene servicios configurados. Contacta al administrador.")
+      return
+    }
 
     setIsSubmitting(true)
     try {
@@ -319,7 +331,7 @@ export default function BusinessBookingPage() {
                       </SelectTrigger>
                       <SelectContent>
                         {services.length === 0 ? (
-                          <SelectItem value="" disabled>No hay servicios configurados</SelectItem>
+                          <SelectItem value="no-services" disabled>No hay servicios configurados</SelectItem>
                         ) : (
                           services.map((s) => (
                             <SelectItem key={s.id} value={s.id}>
