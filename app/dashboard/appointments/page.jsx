@@ -73,14 +73,22 @@ export default function AppointmentsPage() {
             try {
               const bizDoc = await getDoc(doc(db, "businesses", a.businessId))
               const biz = bizDoc.exists() ? bizDoc.data() : null
-              if (biz?.ownerUid) {
-                const ownerDoc = await getDoc(doc(db, "users", biz.ownerUid))
-                const owner = ownerDoc.exists() ? ownerDoc.data() : null
-                if (owner) {
+              if (biz?.ownerUid || biz?.ownerEmail) {
+                let ownerEmail = biz.ownerEmail || null
+                let ownerPhone = null
+                if (biz.ownerUid) {
+                  const ownerDoc = await getDoc(doc(db, "users", biz.ownerUid))
+                  const owner = ownerDoc.exists() ? ownerDoc.data() : null
+                  if (owner) {
+                    ownerEmail = owner.email || ownerEmail
+                    ownerPhone = owner.phone || null
+                  }
+                }
+                if (ownerEmail || ownerPhone) {
                   await sendNotificationEvent({
                     event: "appointment_confirmed",
-                    toEmail: owner.email || undefined,
-                    toPhone: (owner.phone || "").replace(/\D/g, "") || undefined,
+                    toEmail: ownerEmail || undefined,
+                    toPhone: (ownerPhone || "").replace(/\D/g, "") || undefined,
                     data: {
                       businessName: a.businessName,
                       serviceName: a.serviceName,
@@ -314,14 +322,22 @@ export default function AppointmentsPage() {
             try {
               const bizDoc = await getDoc(doc(db, "businesses", a.businessId))
               const biz = bizDoc.exists() ? bizDoc.data() : null
-              if (biz?.ownerUid) {
-                const ownerDoc = await getDoc(doc(db, "users", biz.ownerUid))
-                const owner = ownerDoc.exists() ? ownerDoc.data() : null
-                if (owner) {
+              if (biz?.ownerUid || biz?.ownerEmail) {
+                let ownerEmail = biz.ownerEmail || null
+                let ownerPhone = null
+                if (biz.ownerUid) {
+                  const ownerDoc = await getDoc(doc(db, "users", biz.ownerUid))
+                  const owner = ownerDoc.exists() ? ownerDoc.data() : null
+                  if (owner) {
+                    ownerEmail = owner.email || ownerEmail
+                    ownerPhone = owner.phone || null
+                  }
+                }
+                if (ownerEmail || ownerPhone) {
                   await sendNotificationEvent({
                     event: "appointment_cancelled_by_business",
-                    toEmail: owner.email || undefined,
-                    toPhone: (owner.phone || "").replace(/\D/g, "") || undefined,
+                    toEmail: ownerEmail || undefined,
+                    toPhone: (ownerPhone || "").replace(/\D/g, "") || undefined,
                     data: {
                       businessName: a.businessName,
                       reason: a.cancelReason || "",

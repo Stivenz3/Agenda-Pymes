@@ -1,4 +1,4 @@
-## Notificaciones (Resend + WhatsApp Cloud)
+## Notificaciones (Resend/SMTP + WhatsApp Cloud)
 
 ### Variables de entorno requeridas
 

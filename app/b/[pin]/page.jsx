@@ -268,15 +268,23 @@ export default function BusinessBookingPage() {
           }
         })
         // Notificar al dueño del negocio si tenemos su contacto
-        if (business.ownerUid) {
+        if (business.ownerUid || business.ownerEmail) {
           try {
-            const ownerDoc = await getDoc(doc(db, "users", business.ownerUid))
-            const owner = ownerDoc.exists() ? ownerDoc.data() : null
-            if (owner) {
+            let ownerEmail = business.ownerEmail || null
+            let ownerPhone = null
+            if (business.ownerUid) {
+              const ownerDoc = await getDoc(doc(db, "users", business.ownerUid))
+              const owner = ownerDoc.exists() ? ownerDoc.data() : null
+              if (owner) {
+                ownerEmail = owner.email || ownerEmail
+                ownerPhone = owner.phone || null
+              }
+            }
+            if (ownerEmail || ownerPhone) {
               await sendNotificationEvent({
                 event: "appointment_created",
-                toEmail: owner.email || undefined,
-                toPhone: (owner.phone || "").replace(/\D/g, "") || undefined,
+                toEmail: ownerEmail || undefined,
+                toPhone: (ownerPhone || "").replace(/\D/g, "") || undefined,
                 data: {
                   appointmentId: createdRef.id,
                   businessName: business.name,
