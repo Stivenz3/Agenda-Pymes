@@ -1,4 +1,4 @@
-import { db } from "../../../../lib/db"
+import { db } from "../../../../lib/db-server"
 import { doc, updateDoc } from "firebase/firestore"
 
 export async function POST(request) {
