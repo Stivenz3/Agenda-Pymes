@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input"
 import Navbar from "@/components/landing/navbar"
 import Footer from "@/components/landing/footer"
 import Squares from "@/components/squares"
+import ErrorBoundary from "@/components/error-boundary"
 
 export default function ReservarPage() {
   const { user } = useAuth()
@@ -69,7 +70,16 @@ export default function ReservarPage() {
         setBusiness(null)
       } else {
         const businessData = snap.docs[0]
-        setBusiness({ id: businessData.id, ...businessData.data() })
+        const businessInfo = { id: businessData.id, ...businessData.data() }
+        
+        // Verificar que el negocio tenga los datos mínimos necesarios
+        if (!businessInfo.name || !businessInfo.code) {
+          setError("❌ El negocio no tiene la información completa. Contacta al administrador.")
+          setBusiness(null)
+          return
+        }
+        
+        setBusiness(businessInfo)
         setStep("booking")
         setError("")
       }
@@ -104,15 +114,22 @@ export default function ReservarPage() {
 
   if (step === "booking" && business) {
     // Redirigir a la página de reserva del negocio específico con PIN
-    router.push(`/b/${business.code}`)
+    try {
+      router.push(`/b/${business.code}`)
+    } catch (error) {
+      console.error("Error redirecting to business page:", error)
+      setError("❌ Error al cargar la página del negocio. Intenta de nuevo.")
+      setStep("search")
+    }
     return null
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col">
-      <div className="fixed inset-0 z-0">
-        <Squares direction="diagonal" speed={0.3} squareSize={56} borderColor="rgba(112,74,240,0.06)" hoverFillColor="rgba(112,74,240,0.03)" />
-      </div>
+    <ErrorBoundary>
+      <div className="relative min-h-screen flex flex-col">
+        <div className="fixed inset-0 z-0">
+          <Squares direction="diagonal" speed={0.3} squareSize={56} borderColor="rgba(112,74,240,0.06)" hoverFillColor="rgba(112,74,240,0.03)" />
+        </div>
       <div className="relative z-10 flex flex-col min-h-screen">
         <Navbar />
         <main className="pt-20 px-4 max-w-md mx-auto flex-1 pb-20">
@@ -217,5 +234,6 @@ export default function ReservarPage() {
         <Footer />
       </div>
     </div>
+    </ErrorBoundary>
   )
 }

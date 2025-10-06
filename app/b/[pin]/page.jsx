@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useAuth } from "@/lib/auth-provider"
 import { useParams } from "next/navigation"
+import ErrorBoundary from "@/components/error-boundary"
 
 export default function BusinessBookingPage() {
   const params = useParams()
@@ -224,10 +225,11 @@ export default function BusinessBookingPage() {
   }
 
   return (
-    <div className="relative min-h-screen">
-      <div className="fixed inset-0 z-0">
-        <Squares direction="diagonal" speed={0.3} squareSize={56} borderColor="rgba(112,74,240,0.06)" hoverFillColor="rgba(112,74,240,0.03)" />
-      </div>
+    <ErrorBoundary>
+      <div className="relative min-h-screen">
+        <div className="fixed inset-0 z-0">
+          <Squares direction="diagonal" speed={0.3} squareSize={56} borderColor="rgba(112,74,240,0.06)" hoverFillColor="rgba(112,74,240,0.03)" />
+        </div>
       <div className="relative z-10">
         <Navbar />
         <main className="pt-20 px-4 max-w-3xl mx-auto pb-20">
@@ -356,5 +358,6 @@ export default function BusinessBookingPage() {
         <Footer />
       </div>
     </div>
+    </ErrorBoundary>
   )
 }
