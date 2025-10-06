@@ -12,7 +12,7 @@ export default function HeroSection() {
         <div className="flex justify-center mb-8">
           <Image 
             src="/agenda-pymes-logo.png" 
-            alt="AgendaPyme Logo" 
+            alt="agendat Logo" 
             width={80} 
             height={80}
             className="w-20 h-20"
@@ -28,13 +28,13 @@ export default function HeroSection() {
         </h1>
 
         <p className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-3xl mx-auto text-pretty">
-          AgendaPyme es el sistema de reservas y recordatorios automáticos diseñado para pequeñas empresas que quieren
+          Agenda-T es el sistema de reservas y recordatorios automáticos diseñado para pequeñas empresas que quieren
           crecer sin complicaciones.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
           <Button asChild size="lg" className="text-lg px-8 py-6">
-            <Link href="/registro">
+            <Link href="/contacto">
               <Calendar className="w-5 h-5 mr-2" />
               Probar gratis
             </Link>

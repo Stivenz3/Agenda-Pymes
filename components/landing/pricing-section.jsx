@@ -25,7 +25,7 @@ export default function PricingSection() {
       <div className="max-w-5xl mx-auto">
         <h2 className="text-4xl md:text-5xl font-bold text-center mb-6 text-balance">Un solo plan, sin líos</h2>
         <p className="text-xl text-muted-foreground text-center mb-16 max-w-2xl mx-auto">
-          Paga una vez y obtén acceso completo a AgendaPyme
+          Paga una vez y obtén acceso completo a Agenda-T
         </p>
 
         <div className="grid md:grid-cols-1 gap-8">

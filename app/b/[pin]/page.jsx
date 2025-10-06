@@ -190,7 +190,7 @@ export default function BusinessBookingPage() {
       </div>
       <div className="relative z-10">
         <Navbar />
-        <main className="pt-20 px-4 max-w-3xl mx-auto">
+        <main className="pt-20 px-4 max-w-3xl mx-auto pb-20">
           <h1 className="text-3xl font-bold mb-4">Reservar en {business?.name || 'PIN: ' + pin}</h1>
           {loading ? (
             <p className="text-muted-foreground">Cargando...</p>
@@ -201,18 +201,23 @@ export default function BusinessBookingPage() {
               <CardHeader>
                 <CardTitle>Crear reserva</CardTitle>
                 {!user ? (
-                  <div className="bg-muted border border-border rounded-lg p-3">
-                    <p className="text-sm text-muted-foreground">
-                      🔒 <strong>Inicia sesión requerido</strong><br/>
-                      Debes tener una cuenta para hacer reservas. Es gratis y rápido.
-                    </p>
-                    <div className="flex gap-2 mt-2">
-                      <Button size="sm" onClick={() => window.location.href = "/registro"}>
-                        Registrarse
-                      </Button>
-                      <Button size="sm" variant="outline" onClick={() => window.location.href = "/login"}>
-                        Iniciar sesión
-                      </Button>
+                  <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
+                    <div className="flex items-start gap-3">
+                      <div className="text-2xl">🔐</div>
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-foreground mb-1">Acceso requerido</h4>
+                        <p className="text-sm text-muted-foreground mb-3">
+                          Necesitas una cuenta para hacer reservas. Es gratis y solo toma 30 segundos.
+                        </p>
+                        <div className="flex gap-2">
+                          <Button size="sm" onClick={() => window.location.href = "/registro"}>
+                            Crear cuenta gratis
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => window.location.href = "/login"}>
+                            Ya tengo cuenta
+                          </Button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 ) : (

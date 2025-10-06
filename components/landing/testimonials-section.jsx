@@ -7,7 +7,7 @@ const testimonials = [
     name: "María González",
     business: "Peluquería Estilo",
     content:
-      "Desde que uso AgendaPyme, mis clientes ya no olvidan sus citas. Los recordatorios automáticos son un salvavidas.",
+      "Desde que uso Agenda-T, mis clientes ya no olvidan sus citas. Los recordatorios automáticos son un salvavidas.",
     rating: 5,
     initials: "MG",
   },
@@ -35,7 +35,7 @@ export default function TestimonialsSection() {
       <div className="max-w-6xl mx-auto">
         <h2 className="text-4xl md:text-5xl font-bold text-center mb-6 text-balance">Lo que dicen nuestros clientes</h2>
         <p className="text-xl text-muted-foreground text-center mb-16 max-w-2xl mx-auto">
-          Más de 500 negocios confían en AgendaPyme
+          Más de 500 negocios confían en Agenda-T
         </p>
 
         <div className="grid md:grid-cols-3 gap-8">

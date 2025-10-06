@@ -115,11 +115,14 @@ export default function ReservarPage() {
       </div>
       <div className="relative z-10 flex flex-col min-h-screen">
         <Navbar />
-        <main className="pt-20 px-4 max-w-md mx-auto flex-1">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold mb-2">Reservar Cita</h1>
-            <p className="text-muted-foreground">Ingresa el PIN de 4 dígitos de tu negocio</p>
-          </div>
+        <main className="pt-20 px-4 max-w-md mx-auto flex-1 pb-20">
+            <div className="text-center mb-8">
+              <h1 className="text-3xl font-bold mb-2">Reservar Cita</h1>
+              <p className="text-muted-foreground">Ingresa el PIN de 4 dígitos que te dio tu negocio</p>
+              <p className="text-sm text-muted-foreground mt-2">
+                💡 <strong>Tip:</strong> También puedes usar el link directo que te compartió el negocio
+              </p>
+            </div>
 
           <Card>
             <CardHeader>
@@ -164,16 +167,23 @@ export default function ReservarPage() {
               </form>
 
               {!user && (
-                <div className="mt-4 p-3 bg-muted border border-border rounded text-sm text-muted-foreground">
-                  🔒 <strong>Inicia sesión requerido</strong><br/>
-                  Debes tener una cuenta para hacer reservas. Es gratis y rápido.
-                  <div className="flex gap-2 mt-2">
-                    <Button size="sm" onClick={() => window.location.href = "/registro"}>
-                      Registrarse
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => window.location.href = "/login"}>
-                      Iniciar sesión
-                    </Button>
+                <div className="mt-4 p-4 bg-primary/5 border border-primary/20 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <div className="text-2xl">🔐</div>
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-foreground mb-1">Acceso requerido</h4>
+                      <p className="text-sm text-muted-foreground mb-3">
+                        Necesitas una cuenta para hacer reservas. Es gratis y solo toma 30 segundos.
+                      </p>
+                      <div className="flex gap-2">
+                        <Button size="sm" onClick={() => window.location.href = "/registro"}>
+                          Crear cuenta gratis
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => window.location.href = "/login"}>
+                          Ya tengo cuenta
+                        </Button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}

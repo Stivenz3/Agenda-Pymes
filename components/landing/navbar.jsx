@@ -55,23 +55,25 @@ export default function Navbar() {
               height={32}
               className="w-8 h-8"
             />
-            <span className="font-bold text-xl">AgendaPyme</span>
+            <span className="font-bold text-xl">Agenda-T</span>
           </Link>
 
-        <div className="hidden md:flex items-center gap-6">
-          <Link href="/reservar" className="text-sm font-medium hover:text-primary transition-colors">
-            Reservar Cita
-          </Link>
-          <Link href="#demo" className="text-sm font-medium hover:text-primary transition-colors">
-            Demo
-          </Link>
-          <Link href="/precios" className="text-sm font-medium hover:text-primary transition-colors">
-            Precios
-          </Link>
-          <Link href="/contacto" className="text-sm font-medium hover:text-primary transition-colors">
-            Contacto
-          </Link>
-        </div>
+          <div className="hidden md:flex items-center gap-6">
+            <Link href="/reservar" className="text-sm font-medium hover:text-primary transition-colors">
+              Reservar Cita
+            </Link>
+            <Link href="/precios" className="text-sm font-medium hover:text-primary transition-colors">
+              Precios
+            </Link>
+            <Link href="/contacto" className="text-sm font-medium hover:text-primary transition-colors">
+              Contacto
+            </Link>
+            {user && (
+              <Link href="/dashboard" className="text-sm font-medium hover:text-primary transition-colors">
+                Dashboard
+              </Link>
+            )}
+          </div>
 
         <div className="flex items-center gap-3">
           <button
@@ -131,10 +133,6 @@ export default function Navbar() {
                   
                   {/* Opciones generales */}
                   <div className="border-t my-1"></div>
-                  <Link href="/settings" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent">
-                    <Settings className="w-4 h-4" />
-                    Configuración
-                  </Link>
                   
                   {/* Botón para convertirse en dueño */}
                   {!userData?.paid && (

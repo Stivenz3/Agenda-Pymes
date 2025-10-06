@@ -27,7 +27,7 @@ export default function ForgotPasswordPage() {
 
       <div className="relative z-10">
         <Navbar />
-        <main className="pt-24 px-4">
+        <main className="pt-24 px-4 pb-20">
           <div className="max-w-md mx-auto">
             <Card>
               <CardHeader>

@@ -4,7 +4,7 @@ const faqs = [
   {
     question: "¿Necesito instalar algo?",
     answer:
-      "No, AgendaPyme funciona 100% en la nube. Solo necesitas un navegador web para acceder desde cualquier dispositivo.",
+      "No, Agenda-T funciona 100% en la nube. Solo necesitas un navegador web para acceder desde cualquier dispositivo.",
   },
   {
     question: "¿Cómo funcionan los recordatorios automáticos?",

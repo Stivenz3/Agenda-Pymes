@@ -159,7 +159,7 @@ export default function BusinessesPage() {
       </div>
       <div className="relative z-10 flex flex-col min-h-screen">
         <Navbar />
-        <main className="pt-20 px-4 max-w-5xl mx-auto flex-1">
+        <main className="pt-20 px-4 max-w-5xl mx-auto flex-1 pb-20">
           <div className="flex items-center justify-between mb-6">
             <h1 className="text-3xl font-bold">Mis negocios</h1>
             <Link href="/dashboard" className="text-sm text-primary underline">Volver al panel</Link>
@@ -179,8 +179,8 @@ export default function BusinessesPage() {
                     <li>• El PIN se genera automáticamente al crear el negocio</li>
                     <li>• Es PERMANENTE y no se puede cambiar</li>
                     <li>• Compártelo con tus clientes para que puedan reservar</li>
-                    <li>• <strong>Link directo:</strong> agendapymes.com/b/{'{PIN}'}</li>
-                    <li>• <strong>O manual:</strong> agendapymes.com/reservar + PIN</li>
+                    <li>• <strong>Link directo:</strong> agendat.vercel.app/b/{'{PIN}'}</li>
+                    <li>• <strong>O manual:</strong> agendat.vercel.app/reservar + PIN</li>
                   </ul>
                 </div>
               </div>
@@ -263,7 +263,7 @@ export default function BusinessesPage() {
                           {b.code && (
                             <button 
                               onClick={() => {
-                                const message = `Reserva en ${b.name}!\n\n🔗 Link directo: agendapymes.com/b/${b.code}\n\nO ve a: agendapymes.com/reservar\nIngresa el PIN: ${b.code}`
+                                const message = `Reserva en ${b.name}!\n\n🔗 Link directo: agendat.vercel.app/b/${b.code}\n\nO ve a: agendat.vercel.app/reservar\nIngresa el PIN: ${b.code}`
                                 navigator.clipboard.writeText(message)
                                 alert('Mensaje copiado al portapapeles!')
                               }}

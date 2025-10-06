@@ -14,7 +14,7 @@ export default function DashboardPage() {
       </div>
       <div className="relative z-10 flex flex-col min-h-screen">
         <Navbar />
-        <main className="pt-20 px-4 max-w-6xl mx-auto flex-1">
+        <main className="pt-20 px-4 max-w-6xl mx-auto flex-1 pb-20">
           <h1 className="text-3xl font-bold mb-6">Panel</h1>
           <p className="text-muted-foreground mb-8">Bienvenido {user?.email}</p>
           <div className="grid md:grid-cols-2 gap-6">

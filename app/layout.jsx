@@ -7,17 +7,17 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { AuthProvider } from "@/lib/auth-provider"
 
 export const metadata = {
-  title: "AgendaPyme - Sistema de Reservas para PYMEs",
+  title: "Agenda-T - Sistema de Reservas para PYMEs",
   description:
     "Organiza tus citas, olvida los olvidos. Sistema de reservas y recordatorios automáticos para pequeñas empresas.",
-  generator: "AgendaPyme",
+  generator: "Agenda-T",
   icons: {
     icon: "/agenda-pymes-logo.png",
     shortcut: "/agenda-pymes-logo.png",
     apple: "/agenda-pymes-logo.png",
   },
   openGraph: {
-    title: "AgendaPyme - Sistema de Reservas para PYMEs",
+    title: "Agenda-T - Sistema de Reservas para PYMEs",
     description: "Organiza tus citas, olvida los olvidos. Sistema de reservas y recordatorios automáticos para pequeñas empresas.",
     images: ["/agenda-pymes-logo.png"],
   },

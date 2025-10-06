@@ -223,7 +223,7 @@ export default function AppointmentsPage() {
       </div>
       <div className="relative z-10">
         <Navbar />
-        <main className="pt-20 px-4 max-w-5xl mx-auto">
+        <main className="pt-20 px-4 max-w-5xl mx-auto pb-20">
           <div className="flex items-center justify-between mb-6">
             <h1 className="text-3xl font-bold">Citas</h1>
             <Link href="/dashboard" className="text-sm text-primary underline">Volver al panel</Link>

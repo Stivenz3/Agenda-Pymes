@@ -13,7 +13,7 @@ export default function ProblemSolution() {
             <CardContent className="p-8">
               <div className="flex items-center gap-3 mb-6">
                 <XCircle className="w-8 h-8 text-destructive" />
-                <h3 className="text-2xl font-bold text-foreground">Sin AgendaPyme</h3>
+                <h3 className="text-2xl font-bold text-foreground">Sin Agenda-T</h3>
               </div>
               <ul className="space-y-4">
                 <li className="flex items-start gap-3">
@@ -45,7 +45,7 @@ export default function ProblemSolution() {
             <CardContent className="p-8">
               <div className="flex items-center gap-3 mb-6">
                 <CheckCircle2 className="w-8 h-8 text-primary" />
-                <h3 className="text-2xl font-bold text-foreground">Con AgendaPyme</h3>
+                <h3 className="text-2xl font-bold text-foreground">Con Agenda-T</h3>
               </div>
               <ul className="space-y-4">
                 <li className="flex items-start gap-3">

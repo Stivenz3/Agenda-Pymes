@@ -136,3 +136,34 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Aplicar sombras fuertes solo en modo claro */
+:root:not(.dark) {
+  .card {
+    @apply shadow-lg shadow-black/10;
+  }
+  
+  .card:hover {
+    @apply shadow-xl shadow-black/15 transition-shadow duration-200;
+  }
+  
+  button:not(.no-shadow) {
+    @apply shadow-md shadow-black/10 hover:shadow-lg hover:shadow-black/15 transition-shadow duration-200;
+  }
+  
+  input, textarea, select {
+    @apply shadow-sm shadow-black/5 focus:shadow-md focus:shadow-black/10 transition-shadow duration-200;
+  }
+  
+  nav {
+    @apply shadow-md shadow-black/10;
+  }
+  
+  table {
+    @apply shadow-lg shadow-black/10;
+  }
+  
+  [role="dialog"], .modal, .popover {
+    @apply shadow-2xl shadow-black/20;
+  }
+}
