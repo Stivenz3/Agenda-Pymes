@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import Link from "next/link"
 import { auth, googleProvider } from "@/lib/firebase"
-import { createUserWithEmailAndPassword, signInWithPopup } from "firebase/auth"
+import { createUserWithEmailAndPassword, signInWithPopup, sendEmailVerification } from "firebase/auth"
 import { db } from "@/lib/db"
 import { doc, setDoc, serverTimestamp } from "firebase/firestore"
 
@@ -21,6 +21,10 @@ export default function RegisterPage() {
     const email = form.email.value
     const password = form.password.value
     const cred = await createUserWithEmailAndPassword(auth, email, password)
+    
+    // Enviar verificación de email
+    await sendEmailVerification(cred.user)
+    
     await setDoc(doc(db, "users", cred.user.uid), {
       role: "client",
       businesses: [],
@@ -28,10 +32,13 @@ export default function RegisterPage() {
       name: name,
       phone: phone,
       email: email,
+      emailVerified: false,
       createdAt: serverTimestamp(),
     })
-    alert(`Cuenta creada para ${name}`)
-    window.location.href = "/dashboard"
+    
+    // Mostrar mensaje de verificación
+    alert(`¡Registro exitoso! 🎉\n\nHemos enviado un email de verificación a ${email}\n\nPor favor revisa tu bandeja de entrada y haz clic en el enlace para activar tu cuenta.`)
+    window.location.href = "/login"
   }
 
   const registerWithGoogle = async () => {

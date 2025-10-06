@@ -16,7 +16,7 @@ export default function ForgotPasswordPage() {
     const form = e.currentTarget
     const email = form.email.value
     await sendPasswordResetEmail(auth, email)
-    alert("Enlace de recuperación enviado")
+    alert(`✅ Enlace de recuperación enviado a ${email}\n\nRevisa tu bandeja de entrada y haz clic en el enlace para restablecer tu contraseña.\n\nSi no ves el email, revisa tu carpeta de spam.`)
   }
 
   return (

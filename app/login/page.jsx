@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import Link from "next/link"
 import { auth, googleProvider } from "@/lib/firebase"
-import { signInWithEmailAndPassword, signInWithPopup } from "firebase/auth"
+import { signInWithEmailAndPassword, signInWithPopup, sendEmailVerification } from "firebase/auth"
 import { db } from "@/lib/db"
 import { doc, setDoc, serverTimestamp } from "firebase/firestore"
 
@@ -18,7 +18,19 @@ export default function LoginPage() {
     const form = e.currentTarget
     const email = form.email.value
     const password = form.password.value
-    await signInWithEmailAndPassword(auth, email, password)
+    const userCredential = await signInWithEmailAndPassword(auth, email, password)
+    const user = userCredential.user
+    
+    // Verificar si el email está verificado
+    if (!user.emailVerified) {
+      const resend = confirm(`⚠️ Email no verificado\n\nTu cuenta no ha sido verificada. ¿Quieres que te enviemos un nuevo email de verificación?\n\nEmail: ${email}`)
+      if (resend) {
+        await sendEmailVerification(user)
+        alert(`✅ Email de verificación enviado a ${email}\n\nRevisa tu bandeja de entrada y haz clic en el enlace para activar tu cuenta.`)
+      }
+      return
+    }
+    
     alert("Sesión iniciada")
     window.location.href = "/dashboard"
   }
