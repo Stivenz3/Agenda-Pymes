@@ -1,3 +1,61 @@
+## Notificaciones (Resend + WhatsApp Cloud)
+
+### Variables de entorno requeridas
+
+Crear `.env.local` y configurar en Vercel → Project → Settings → Environment Variables:
+
+```
+# URL de la app (para generar enlaces y uso del cliente)
+NEXT_PUBLIC_APP_URL=https://agendat.vercel.app
+APP_URL=https://agendat.vercel.app
+
+# Resend
+RESEND_API_KEY=REPLACE_ME
+RESEND_FROM="Agenda‑T <notificaciones@agendapyme.app>"
+
+# WhatsApp Cloud API (Meta)
+WHATSAPP_TOKEN=REPLACE_ME
+WHATSAPP_PHONE_ID=REPLACE_ME
+```
+
+### Obtener credenciales
+
+1. Resend
+   - Crear cuenta en `https://resend.com`.
+   - Ir a Dashboard → API Keys → Create API Key → copiar `RESEND_API_KEY`.
+   - Verificar dominio/remitente (Domains → Add Domain). Configurar DNS (SPF/DKIM).
+   - Definir `RESEND_FROM` con remitente verificado (ej: `Agenda‑T <notificaciones@agendapyme.app>`).
+
+2. WhatsApp Cloud API (Meta for Developers)
+   - Crear App en `https://developers.facebook.com/`.
+   - Agregar producto "WhatsApp".
+   - Obtener `Permanent Token` (no el temporal) y `Phone number ID`.
+   - En pruebas, los mensajes solo llegan a números registrados como receptores de prueba.
+
+### Probar localmente
+
+```bash
+curl -X POST http://localhost:3000/api/notify/event \
+  -H "Content-Type: application/json" \
+  -d '{
+    "event":"appointment_confirmed",
+    "toEmail":"tucorreo@dominio.com",
+    "data": {"businessName":"Demo","serviceName":"Corte","dateText":"Lun 10:00"}
+  }'
+```
+
+WhatsApp (reemplaza con tu número E.164):
+
+```bash
+curl -X POST http://localhost:3000/api/notify/event \
+  -H "Content-Type: application/json" \
+  -d '{
+    "event":"appointment_confirmed",
+    "toPhone":"57XXXXXXXXXX",
+    "data": {"businessName":"Demo","serviceName":"Corte","dateText":"Lun 10:00"}
+  }'
+```
+
 # AgendaPyme
 
 Sistema de reservas y recordatorios automáticos diseñado para pequeñas empresas que quieren crecer sin complicaciones.

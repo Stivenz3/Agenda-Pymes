@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import Link from "next/link"
+import { sendNotificationEvent } from "@/lib/notify"
 
 export default function AppointmentsPage() {
   const { user } = useAuth()
@@ -52,6 +53,23 @@ export default function AppointmentsPage() {
         status: "confirmed",
         confirmedAt: serverTimestamp()
       })
+      try {
+        const a = items.find(x => x.id === appointmentId)
+        if (a) {
+          await sendNotificationEvent({
+            event: "appointment_confirmed",
+            toEmail: a.clientEmail || undefined,
+            toPhone: (a.clientPhone || "").replace(/\D/g, "") || undefined,
+            data: {
+              businessName: a.businessName,
+              serviceName: a.serviceName,
+              dateText: (a.startsAt?.toDate ? a.startsAt.toDate() : new Date(a.startsAt)).toLocaleString("es-CO", { timeZone: a.timezone || "America/Bogota" })
+            }
+          })
+        }
+      } catch (e) {
+        console.error("notify appointment_confirmed error", e)
+      }
       showSuccess("Cita confirmada exitosamente")
     } catch (error) {
       console.error("Error confirming appointment:", error)
@@ -249,6 +267,23 @@ export default function AppointmentsPage() {
         cancelledAt: serverTimestamp(),
         cancelledBy: "business"
       })
+      try {
+        const a = items.find(x => x.id === appointmentId)
+        if (a) {
+          await sendNotificationEvent({
+            event: "appointment_cancelled_by_business",
+            toEmail: a.clientEmail || undefined,
+            toPhone: (a.clientPhone || "").replace(/\D/g, "") || undefined,
+            data: {
+              businessName: a.businessName,
+              reason: a.cancelReason || "",
+              dateText: (a.startsAt?.toDate ? a.startsAt.toDate() : new Date(a.startsAt)).toLocaleString("es-CO", { timeZone: a.timezone || "America/Bogota" })
+            }
+          })
+        }
+      } catch (e) {
+        console.error("notify appointment_cancelled_by_business error", e)
+      }
       showSuccess("Cita cancelada exitosamente")
       // No necesitamos recargar manualmente, el listener en tiempo real se encarga
     } catch (error) {

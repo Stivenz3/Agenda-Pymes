@@ -14,6 +14,7 @@ import { useAuth } from "@/lib/auth-provider"
 import { useParams } from "next/navigation"
 import ErrorBoundary from "@/components/error-boundary"
 import { useDialog } from "@/components/dialog-provider"
+import { sendNotificationEvent } from "@/lib/notify"
 
 export default function BusinessBookingPage() {
   const params = useParams()
@@ -247,10 +248,53 @@ export default function BusinessBookingPage() {
         appointmentData.clientId = user.uid
       }
 
-      await addDoc(collection(db, "appointments"), appointmentData)
+      const createdRef = await addDoc(collection(db, "appointments"), appointmentData)
       form.reset()
       setSelectedService("")
       setSelectedTime("")
+      // Notificar al cliente (email + WhatsApp) sobre creación de reserva
+      try {
+        await sendNotificationEvent({
+          event: "appointment_created",
+          toEmail: clientEmail || undefined,
+          toPhone: (clientPhone || "").replace(/\D/g, "") || undefined,
+          data: {
+            appointmentId: createdRef.id,
+            businessName: business.name,
+            clientName,
+            clientPhone,
+            serviceName: services.find((s) => s.id === serviceId)?.name || "Servicio",
+            dateText: new Date(startsAtISO).toLocaleString("es-CO", { timeZone: business.timezone || "America/Bogota" })
+          }
+        })
+        // Notificar al dueño del negocio si tenemos su contacto
+        if (business.ownerUid) {
+          try {
+            const ownerDoc = await getDoc(doc(db, "users", business.ownerUid))
+            const owner = ownerDoc.exists() ? ownerDoc.data() : null
+            if (owner) {
+              await sendNotificationEvent({
+                event: "appointment_created",
+                toEmail: owner.email || undefined,
+                toPhone: (owner.phone || "").replace(/\D/g, "") || undefined,
+                data: {
+                  appointmentId: createdRef.id,
+                  businessName: business.name,
+                  clientName,
+                  clientPhone,
+                  serviceName: services.find((s) => s.id === serviceId)?.name || "Servicio",
+                  dateText: new Date(startsAtISO).toLocaleString("es-CO", { timeZone: business.timezone || "America/Bogota" })
+                }
+              })
+            }
+          } catch (e) {
+            console.error("notify owner appointment_created error", e)
+          }
+        }
+      } catch (e) {
+        console.error("notify appointment_created error", e)
+      }
+
       showBookingSuccess(business.name)
       
       // Redirigir a Mis Citas después de crear la reserva

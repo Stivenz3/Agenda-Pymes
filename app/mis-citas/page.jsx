@@ -14,6 +14,7 @@ import Footer from "@/components/landing/footer"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
+import { sendNotificationEvent } from "@/lib/notify"
 
 export default function MisCitasPage() {
   const { user } = useAuth()
@@ -80,6 +81,48 @@ export default function MisCitasPage() {
         cancelledBy: "client",
         cancelReason: cancelReason || "Sin motivo especificado"
       })
+
+      try {
+        await sendNotificationEvent({
+          event: "appointment_cancelled_by_client",
+          toEmail: selectedAppointment.clientEmail || undefined,
+          toPhone: (selectedAppointment.clientPhone || "").replace(/\D/g, "") || undefined,
+          data: {
+            businessName: selectedAppointment.businessName,
+            clientName: selectedAppointment.clientName,
+            reason: cancelReason || "",
+            dateText: (selectedAppointment.startsAt?.toDate ? selectedAppointment.startsAt.toDate() : new Date(selectedAppointment.startsAt)).toLocaleString("es-CO", { timeZone: selectedAppointment.timezone || "America/Bogota" })
+          }
+        })
+        // Notificar al dueño
+        if (selectedAppointment.businessId) {
+          try {
+            const bizDoc = await getDoc(doc(db, "businesses", selectedAppointment.businessId))
+            const biz = bizDoc.exists() ? bizDoc.data() : null
+            if (biz?.ownerUid) {
+              const ownerDoc = await getDoc(doc(db, "users", biz.ownerUid))
+              const owner = ownerDoc.exists() ? ownerDoc.data() : null
+              if (owner) {
+                await sendNotificationEvent({
+                  event: "appointment_cancelled_by_client",
+                  toEmail: owner.email || undefined,
+                  toPhone: (owner.phone || "").replace(/\D/g, "") || undefined,
+                  data: {
+                    businessName: selectedAppointment.businessName,
+                    clientName: selectedAppointment.clientName,
+                    reason: cancelReason || "",
+                    dateText: (selectedAppointment.startsAt?.toDate ? selectedAppointment.startsAt.toDate() : new Date(selectedAppointment.startsAt)).toLocaleString("es-CO", { timeZone: selectedAppointment.timezone || "America/Bogota" })
+                  }
+                })
+              }
+            }
+          } catch (e) {
+            console.error("notify owner appointment_cancelled_by_client error", e)
+          }
+        }
+      } catch (e) {
+        console.error("notify appointment_cancelled_by_client error", e)
+      }
 
       setCancelDialogOpen(false)
       setSelectedAppointment(null)
