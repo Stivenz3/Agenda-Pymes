@@ -5,6 +5,7 @@ import { Suspense } from "react"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { AuthProvider } from "@/lib/auth-provider"
+import { DialogProvider } from "@/components/dialog-provider"
 
 export const metadata = {
   title: "Agenda-T - Sistema de Reservas para PYMEs",
@@ -29,7 +30,9 @@ export default function RootLayout({ children }) {
       <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable} antialiased min-h-screen flex flex-col`}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <AuthProvider>
-            <Suspense fallback={null}>{children}</Suspense>
+            <DialogProvider>
+              <Suspense fallback={null}>{children}</Suspense>
+            </DialogProvider>
           </AuthProvider>
         </ThemeProvider>
         <Analytics />

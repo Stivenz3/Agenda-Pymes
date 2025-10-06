@@ -6,17 +6,19 @@ import Footer from "@/components/landing/footer"
 import { useAuth } from "@/lib/auth-provider"
 import { db } from "@/lib/db"
 import { doc, setDoc, serverTimestamp } from "firebase/firestore"
+import { useDialog } from "@/components/dialog-provider"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
 export default function PagoPage() {
   const { user } = useAuth()
+  const { showAlert, showSuccess, showError } = useDialog()
   const isDevelopment = process.env.NODE_ENV === 'development'
   const isProduction = process.env.NODE_ENV === 'production'
 
   const handlePay = async () => {
     // TODO: Implementar ePayco real
-    alert("🚧 ePayco en desarrollo. Usa el botón de testing por ahora.")
+    showAlert("ePayco en desarrollo. Usa el botón de testing por ahora.", "Pago en desarrollo", "warning")
     
     // Código futuro para ePayco:
     // const url = `/api/epayco/checkout`
@@ -34,13 +36,15 @@ export default function PagoPage() {
         businesses: [],
         paid: true,
         createdAt: serverTimestamp(),
-      }, { merge: true })
-      alert("Pago simulado aplicado. Redirigiendo a negocios...")
+    }, { merge: true })
+    showSuccess("Pago simulado aplicado. Redirigiendo a negocios...")
+    setTimeout(() => {
       window.location.href = "/dashboard/businesses"
-    } catch (error) {
-      console.error("Error simulating payment:", error)
-      alert("Error al simular el pago. Intenta de nuevo.")
-    }
+    }, 1500)
+  } catch (error) {
+    console.error("Error simulating payment:", error)
+    showError("Error al simular el pago. Intenta de nuevo.")
+  }
   }
 
   return (

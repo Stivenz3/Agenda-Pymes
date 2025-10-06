@@ -13,11 +13,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useAuth } from "@/lib/auth-provider"
 import { useParams } from "next/navigation"
 import ErrorBoundary from "@/components/error-boundary"
+import { useDialog } from "@/components/dialog-provider"
 
 export default function BusinessBookingPage() {
   const params = useParams()
   const pin = params?.pin
   const { user } = useAuth()
+  const { showAlert, showError, showBookingSuccess } = useDialog()
   const [business, setBusiness] = useState(null)
   const [services, setServices] = useState([])
   const [loading, setLoading] = useState(true)
@@ -177,24 +179,26 @@ export default function BusinessBookingPage() {
   const handleCreate = async (e) => {
     e.preventDefault()
     if (!user) {
-      alert("🔒 Debes iniciar sesión para hacer reservas.\n\nRegístrate gratis para continuar.")
-      window.location.href = "/registro"
+      showAlert("Debes iniciar sesión para hacer reservas.\n\nRegístrate gratis para continuar.", "Acceso requerido", "warning")
+      setTimeout(() => {
+        window.location.href = "/registro"
+      }, 2000)
       return
     }
     if (!selectedService || !selectedTime) {
-      alert("Selecciona un servicio y horario")
+      showAlert("Selecciona un servicio y horario", "Campos requeridos", "warning")
       return
     }
     
     // Validar que no sea el placeholder de "no services"
     if (selectedService === "no-services") {
-      alert("Este negocio no tiene servicios configurados. Contacta al administrador.")
+      showAlert("Este negocio no tiene servicios configurados. Contacta al administrador.", "Sin servicios disponibles", "warning")
       return
     }
     
     // Validar que haya servicios disponibles
     if (services.length === 0) {
-      alert("Este negocio no tiene servicios configurados. Contacta al administrador.")
+      showAlert("Este negocio no tiene servicios configurados. Contacta al administrador.", "Sin servicios disponibles", "warning")
       return
     }
 
@@ -209,17 +213,17 @@ export default function BusinessBookingPage() {
       const duration = Number(services.find((s) => s.id === serviceId)?.durationMinutes || 30)
       const endsAt = new Date(new Date(startsAtISO).getTime() + duration * 60000).toISOString()
 
-      // Verificar que la fecha sea futura
-      if (new Date(startsAtISO) <= new Date()) {
-        alert("No puedes reservar en el pasado. Elige una fecha futura.")
-        return
-      }
+          // Verificar que la fecha sea futura
+          if (new Date(startsAtISO) <= new Date()) {
+            showAlert("No puedes reservar en el pasado. Elige una fecha futura.", "Fecha inválida", "warning")
+            return
+          }
 
-      // Validar que todos los campos requeridos estén presentes
-      if (!business?.id || !business?.name) {
-        alert("Error: Información del negocio incompleta.")
-        return
-      }
+          // Validar que todos los campos requeridos estén presentes
+          if (!business?.id || !business?.name) {
+            showError("Información del negocio incompleta. Contacta al administrador.")
+            return
+          }
 
       const appointmentData = {
         businessId: business.id,
@@ -247,15 +251,15 @@ export default function BusinessBookingPage() {
       form.reset()
       setSelectedService("")
       setSelectedTime("")
-      alert("¡Reserva creada exitosamente! Redirigiendo a tus citas...")
+      showBookingSuccess(business.name)
       
       // Redirigir a Mis Citas después de crear la reserva
       setTimeout(() => {
         window.location.href = "/mis-citas"
-      }, 1500)
+      }, 2000)
     } catch (error) {
       console.error("Error creating appointment:", error)
-      alert("Error al crear la reserva. Intenta de nuevo.")
+      showError("Error al crear la reserva. Intenta de nuevo.")
     } finally {
       setIsSubmitting(false)
     }

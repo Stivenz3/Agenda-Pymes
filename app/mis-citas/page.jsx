@@ -3,6 +3,7 @@
 import { useAuth } from "@/lib/auth-provider"
 import { db } from "@/lib/db"
 import { collection, query, where, orderBy, onSnapshot, doc, updateDoc, serverTimestamp, getDoc } from "firebase/firestore"
+import { useDialog } from "@/components/dialog-provider"
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -16,6 +17,7 @@ import { Label } from "@/components/ui/label"
 
 export default function MisCitasPage() {
   const { user } = useAuth()
+  const { showSuccess, showError } = useDialog()
   const [appointments, setAppointments] = useState([])
   const [loading, setLoading] = useState(true)
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
@@ -82,10 +84,10 @@ export default function MisCitasPage() {
       setCancelDialogOpen(false)
       setSelectedAppointment(null)
       setCancelReason("")
-      alert("Cita cancelada exitosamente")
+      showSuccess("Cita cancelada exitosamente")
     } catch (error) {
       console.error("Error cancelando cita:", error)
-      alert("Error al cancelar la cita. Intenta de nuevo.")
+      showError("Error al cancelar la cita. Intenta de nuevo.")
     }
   }
 

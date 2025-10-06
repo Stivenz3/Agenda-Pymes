@@ -7,6 +7,7 @@ import { db } from "@/lib/db"
 import { collection, addDoc, query, where, getDocs, serverTimestamp, updateDoc, doc, getDoc, setDoc } from "firebase/firestore"
 import { useAuth } from "@/lib/auth-provider"
 import { useEffect, useState } from "react"
+import { useDialog } from "@/components/dialog-provider"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,6 +15,7 @@ import Link from "next/link"
 
 export default function BusinessesPage() {
   const { user } = useAuth()
+  const { showSuccess, showError, showConfirm, showAlert } = useDialog()
   const [items, setItems] = useState([])
   const [paid, setPaid] = useState(false)
   const [editingServices, setEditingServices] = useState(null)
@@ -93,26 +95,33 @@ export default function BusinessesPage() {
   }
 
   const generateCodeForBusiness = async (businessId) => {
-    if (!confirm("⚠️ ¿Estás seguro? El PIN se generará UNA SOLA VEZ y no se podrá cambiar. ¿Continuar?")) {
-      return
-    }
+    showConfirm(
+      "El PIN se generará UNA SOLA VEZ y no se podrá cambiar. ¿Continuar?",
+      "Generar PIN permanente",
+      async () => {
+        await generateCode(businessId)
+      }
+    )
+  }
+
+  const generateCode = async (businessId) => {
     
     try {
       const code = await generateUniqueCode()
       await updateDoc(doc(db, "businesses", businessId), {
         code: code
       })
-      alert(`✅ PIN generado: ${code}\n\n🔒 Este PIN es PERMANENTE para tu negocio.\n📱 Compártelo con tus clientes para que puedan reservar.`)
+      showSuccess(`PIN generado: ${code}\n\nEste PIN es PERMANENTE para tu negocio.\nCompártelo con tus clientes para que puedan reservar.`)
       await load() // Recargar la lista
     } catch (error) {
       console.error("Error generating code:", error)
-      alert("Error al generar el PIN")
+      showError("Error al generar el PIN")
     }
   }
 
   const handleUpdateName = async (businessId, newName) => {
     if (!newName.trim()) {
-      alert("El nombre no puede estar vacío")
+      showAlert("El nombre no puede estar vacío", "Campo requerido", "warning")
       return
     }
     
@@ -122,12 +131,12 @@ export default function BusinessesPage() {
         name: newName.trim()
       })
       console.log("✅ Nombre actualizado en la base de datos")
-      alert("Nombre actualizado correctamente")
+      showSuccess("Nombre actualizado correctamente")
       setEditingName(null)
       await load()
     } catch (error) {
       console.error("❌ Error updating name:", error)
-      alert("Error al actualizar el nombre")
+      showError("Error al actualizar el nombre")
     }
   }
 
@@ -284,7 +293,7 @@ export default function BusinessesPage() {
                             onClick={() => {
                               const message = `Reserva en ${b.name}!\n\n🔗 Link directo: agendat.vercel.app/b/${b.code}\n\nO ve a: agendat.vercel.app/reservar\nIngresa el PIN: ${b.code}`
                               navigator.clipboard.writeText(message)
-                              alert('Mensaje copiado al portapapeles!')
+                              showSuccess('Mensaje copiado al portapapeles!')
                             }}
                             className="flex-1 px-4 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                           >

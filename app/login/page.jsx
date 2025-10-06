@@ -11,8 +11,11 @@ import { auth, googleProvider } from "@/lib/firebase"
 import { signInWithEmailAndPassword, signInWithPopup, sendEmailVerification } from "firebase/auth"
 import { db } from "@/lib/db"
 import { doc, setDoc, serverTimestamp } from "firebase/firestore"
+import { useDialog } from "@/components/dialog-provider"
 
 export default function LoginPage() {
+  const { showEmailVerification, showSuccess, showConfirm } = useDialog()
+  
   const handleSubmit = async (e) => {
     e.preventDefault()
     const form = e.currentTarget
@@ -23,16 +26,21 @@ export default function LoginPage() {
     
     // Verificar si el email está verificado
     if (!user.emailVerified) {
-      const resend = confirm(`⚠️ Email no verificado\n\nTu cuenta no ha sido verificada. ¿Quieres que te enviemos un nuevo email de verificación?\n\nEmail: ${email}`)
-      if (resend) {
-        await sendEmailVerification(user)
-        alert(`✅ Email de verificación enviado a ${email}\n\nRevisa tu bandeja de entrada y haz clic en el enlace para activar tu cuenta.`)
-      }
+      showConfirm(
+        `Tu cuenta no ha sido verificada. ¿Quieres que te enviemos un nuevo email de verificación?\n\nEmail: ${email}`,
+        "Email no verificado",
+        async () => {
+          await sendEmailVerification(user)
+          showEmailVerification(email)
+        }
+      )
       return
     }
     
-    alert("Sesión iniciada")
-    window.location.href = "/dashboard"
+    showSuccess("Sesión iniciada correctamente")
+    setTimeout(() => {
+      window.location.href = "/dashboard"
+    }, 1500)
   }
 
   const loginWithGoogle = async () => {
@@ -47,8 +55,10 @@ export default function LoginPage() {
       email: result.user.email,
       createdAt: serverTimestamp(),
     }, { merge: true })
-    alert("Sesión con Google iniciada")
-    window.location.href = "/dashboard"
+    showSuccess("Sesión con Google iniciada correctamente")
+    setTimeout(() => {
+      window.location.href = "/dashboard"
+    }, 1500)
   }
 
   return (

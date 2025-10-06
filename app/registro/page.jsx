@@ -11,8 +11,11 @@ import { auth, googleProvider } from "@/lib/firebase"
 import { createUserWithEmailAndPassword, signInWithPopup, sendEmailVerification } from "firebase/auth"
 import { db } from "@/lib/db"
 import { doc, setDoc, serverTimestamp } from "firebase/firestore"
+import { useDialog } from "@/components/dialog-provider"
 
 export default function RegisterPage() {
+  const { showEmailVerification, showSuccess, showError } = useDialog()
+  
   const handleSubmit = async (e) => {
     e.preventDefault()
     const form = e.currentTarget
@@ -37,8 +40,10 @@ export default function RegisterPage() {
     })
     
     // Mostrar mensaje de verificación
-    alert(`¡Registro exitoso! 🎉\n\nHemos enviado un email de verificación a ${email}\n\nPor favor revisa tu bandeja de entrada y haz clic en el enlace para activar tu cuenta.`)
-    window.location.href = "/login"
+    showEmailVerification(email)
+    setTimeout(() => {
+      window.location.href = "/login"
+    }, 2000)
   }
 
   const registerWithGoogle = async () => {
@@ -53,8 +58,10 @@ export default function RegisterPage() {
       email: result.user.email,
       createdAt: serverTimestamp(),
     }, { merge: true })
-    alert("Cuenta creada con Google")
-    window.location.href = "/dashboard"
+    showSuccess("Cuenta creada con Google exitosamente")
+    setTimeout(() => {
+      window.location.href = "/dashboard"
+    }, 1500)
   }
 
   return (

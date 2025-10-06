@@ -7,6 +7,7 @@ import { db } from "@/lib/db"
 import { collection, addDoc, query, where, getDocs, serverTimestamp, doc, getDoc, updateDoc, deleteDoc, onSnapshot, orderBy } from "firebase/firestore"
 import { useAuth } from "@/lib/auth-provider"
 import { useEffect, useState } from "react"
+import { useDialog } from "@/components/dialog-provider"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -15,6 +16,7 @@ import Link from "next/link"
 
 export default function AppointmentsPage() {
   const { user } = useAuth()
+  const { showSuccess, showError, showConfirm, showAlert } = useDialog()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [businesses, setBusinesses] = useState([])
@@ -50,10 +52,10 @@ export default function AppointmentsPage() {
         status: "confirmed",
         confirmedAt: serverTimestamp()
       })
-      alert("Cita confirmada exitosamente")
+      showSuccess("Cita confirmada exitosamente")
     } catch (error) {
       console.error("Error confirming appointment:", error)
-      alert("Error al confirmar la cita")
+      showError("Error al confirmar la cita")
     }
   }
 
@@ -201,7 +203,7 @@ export default function AppointmentsPage() {
   const handleCreate = async (e) => {
     e.preventDefault()
     if (!selectedBusiness || !selectedService || !selectedTime) {
-      alert("Completa todos los campos requeridos")
+      showAlert("Completa todos los campos requeridos", "Campos requeridos", "warning")
       return
     }
     const form = e.currentTarget
@@ -230,7 +232,16 @@ export default function AppointmentsPage() {
   }
 
   const handleCancelAppointment = async (appointmentId) => {
-    if (!confirm("¿Estás seguro de que quieres cancelar esta cita?")) return
+    showConfirm(
+      "¿Estás seguro de que quieres cancelar esta cita?",
+      "Cancelar cita",
+      async () => {
+        await cancelAppointment(appointmentId)
+      }
+    )
+  }
+
+  const cancelAppointment = async (appointmentId) => {
     
     try {
       await updateDoc(doc(db, "appointments", appointmentId), {
@@ -238,24 +249,33 @@ export default function AppointmentsPage() {
         cancelledAt: serverTimestamp(),
         cancelledBy: "business"
       })
-      alert("Cita cancelada exitosamente")
+      showSuccess("Cita cancelada exitosamente")
       // No necesitamos recargar manualmente, el listener en tiempo real se encarga
     } catch (error) {
       console.error("Error cancelling appointment:", error)
-      alert("Error al cancelar la cita")
+      showError("Error al cancelar la cita")
     }
   }
 
   const handleDeleteAppointment = async (appointmentId) => {
-    if (!confirm("¿Estás seguro de que quieres eliminar permanentemente esta cita? Esta acción no se puede deshacer.")) return
+    showConfirm(
+      "¿Estás seguro de que quieres eliminar permanentemente esta cita? Esta acción no se puede deshacer.",
+      "Eliminar cita permanentemente",
+      async () => {
+        await deleteAppointment(appointmentId)
+      }
+    )
+  }
+
+  const deleteAppointment = async (appointmentId) => {
     
     try {
       await deleteDoc(doc(db, "appointments", appointmentId))
-      alert("Cita eliminada exitosamente")
+      showSuccess("Cita eliminada exitosamente")
       // No necesitamos recargar manualmente, el listener en tiempo real se encarga
     } catch (error) {
       console.error("Error deleting appointment:", error)
-      alert("Error al eliminar la cita")
+      showError("Error al eliminar la cita")
     }
   }
 
