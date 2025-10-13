@@ -48,7 +48,7 @@ export default function PagoPage() {
               <CardTitle>Pago único $3</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground mb-4">Desbloquea la creación de negocios y acceso total.</p>
+              <p className="text-sm text-muted-foreground mb-4">Desbloquea de por vida la creación de negocios y acceso total del sistemas de citas.</p>
               
               {/* Botón de pago - ePayco */}
               {user ? (
