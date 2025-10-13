@@ -1,39 +1,50 @@
 "use client"
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 export default function EpaycoButton() {
+  const containerRef = useRef(null)
+
   useEffect(() => {
-    // Cargar el script de ePayco si no está ya cargado
-    if (!document.querySelector('script[src="https://checkout.epayco.co/checkout.js"]')) {
-      const script = document.createElement('script')
-      script.src = 'https://checkout.epayco.co/checkout.js'
-      script.async = true
-      document.head.appendChild(script)
+    if (!containerRef.current) return
+
+    // Limpiar contenido anterior
+    containerRef.current.innerHTML = ''
+
+    // Crear el script de ePayco
+    const script = document.createElement('script')
+    script.src = 'https://checkout.epayco.co/checkout.js'
+    script.setAttribute('data-epayco-key', '4a7be971010f5f72365b4dfae46d888f')
+    script.setAttribute('class', 'epayco-button')
+    script.setAttribute('data-epayco-amount', '3')
+    script.setAttribute('data-epayco-tax', '0.00')
+    script.setAttribute('data-epayco-tax-ico', '0.00')
+    script.setAttribute('data-epayco-tax-base', '3')
+    script.setAttribute('data-epayco-name', 'Pago de suscripcion Agenda - T')
+    script.setAttribute('data-epayco-description', 'Pago de suscripcion Agenda - T')
+    script.setAttribute('data-epayco-currency', 'usd')
+    script.setAttribute('data-epayco-country', 'CO')
+    script.setAttribute('data-epayco-test', 'false')
+    script.setAttribute('data-epayco-external', 'false')
+    script.setAttribute('data-epayco-response', 'https://agendat.vercel.app/pago/confirmacion')
+    script.setAttribute('data-epayco-confirmation', 'https://agendat.vercel.app/pago/gracias')
+    script.setAttribute('data-epayco-button', 'https://multimedia.epayco.co/dashboard/btns/btn3.png')
+
+    // Agregar el script al contenedor
+    containerRef.current.appendChild(script)
+
+    // Cleanup function
+    return () => {
+      if (containerRef.current) {
+        containerRef.current.innerHTML = ''
+      }
     }
   }, [])
 
   return (
     <div className="w-full">
-      <form>
-        <script 
-          src="https://checkout.epayco.co/checkout.js"
-          data-epayco-key="4a7be971010f5f72365b4dfae46d888f" 
-          className="epayco-button" 
-          data-epayco-amount="3" 
-          data-epayco-tax="0.00"  
-          data-epayco-tax-ico="0.00"               
-          data-epayco-tax-base="3"
-          data-epayco-name="Pago de suscripcion Agenda - T" 
-          data-epayco-description="Pago de suscripcion Agenda - T" 
-          data-epayco-currency="usd"    
-          data-epayco-country="CO" 
-          data-epayco-test="false" 
-          data-epayco-external="false" 
-          data-epayco-response="https://agendat.vercel.app/pago/confirmacion"  
-          data-epayco-confirmation="https://agendat.vercel.app/pago/gracias" 
-          data-epayco-button="https://multimedia.epayco.co/dashboard/btns/btn3.png"
-        />
+      <form ref={containerRef}>
+        {/* El script se carga dinámicamente aquí */}
       </form>
     </div>
   )

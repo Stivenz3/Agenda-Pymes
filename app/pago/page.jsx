@@ -14,12 +14,15 @@ export default function PagoPage() {
   const { user } = useAuth()
   const { showAlert, showSuccess, showError } = useDialog()
 
-  // Redirigir a login si no está autenticado
+  // Verificar si el usuario está autenticado
   useEffect(() => {
     if (!user) {
-      window.location.href = "/login"
+      showAlert("Debes iniciar sesión para acceder a la página de pago.", "Sesión requerida", "warning")
+      setTimeout(() => {
+        window.location.href = "/login"
+      }, 2000)
     }
-  }, [user])
+  }, [user, showAlert])
 
   const handlePay = () => {
     if (!user) {

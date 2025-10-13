@@ -4,11 +4,8 @@ import { Button } from "@/components/ui/button"
 import { Calendar, Zap, Bell } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
-import { useAuth } from "@/lib/auth-provider"
 
 export default function HeroSection() {
-  const { user } = useAuth()
-  
   return (
     <section className="relative min-h-screen flex items-center justify-center px-4 py-20">
       <div className="max-w-6xl mx-auto text-center z-10">
@@ -37,9 +34,9 @@ export default function HeroSection() {
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
           <Button asChild size="lg" className="text-lg px-8 py-6">
-            <Link href={user ? "/pago" : "/registro"}>
+            <Link href="/registro">
               <Calendar className="w-5 h-5 mr-2" />
-              {user ? "Comprar por $3" : "Probar gratis"}
+              Probar gratis
             </Link>
           </Button>
           <Button asChild variant="outline" size="lg" className="text-lg px-8 py-6 bg-transparent">
