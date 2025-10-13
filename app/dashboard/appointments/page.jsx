@@ -140,10 +140,18 @@ export default function AppointmentsPage() {
       const allAppointments = []
       snapshot.forEach((doc) => {
         const appointment = { id: doc.id, ...doc.data() }
-        // Agregar el nombre del negocio
+        // Agregar el nombre del negocio, dirección y servicio
         const business = userBusinesses.find(b => b.id === appointment.businessId)
         if (business) {
           appointment.businessName = business.name
+          appointment.businessAddress = business.address
+          // Buscar el servicio
+          const service = business.services?.find(s => s.id === appointment.serviceId)
+          if (service) {
+            appointment.serviceName = service.name
+            appointment.servicePrice = service.price
+            appointment.serviceDuration = service.durationMinutes
+          }
         }
         allAppointments.push(appointment)
       })
@@ -621,6 +629,18 @@ export default function AppointmentsPage() {
                                  a.status === 'cancelled' ? 'Cancelada' : a.status}
                               </span>
                             </p>
+                            {a.serviceName && (
+                              <p className="text-sm text-muted-foreground">
+                                🛠️ Servicio: {a.serviceName}
+                                {a.serviceDuration && ` (${a.serviceDuration} min)`}
+                                {a.servicePrice && ` - $${a.servicePrice.toLocaleString()}`}
+                              </p>
+                            )}
+                            {a.businessAddress && (
+                              <p className="text-sm text-muted-foreground">
+                                📍 {a.businessAddress}
+                              </p>
+                            )}
                             {a.client?.phone && (
                               <p className="text-sm text-muted-foreground">Tel: {a.client.phone}</p>
                             )}

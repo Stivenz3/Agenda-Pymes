@@ -73,6 +73,14 @@ export default function CalendarPage() {
             const business = userBusinesses.find(b => b.id === appointment.businessId)
             if (business) {
               appointment.businessName = business.name
+              appointment.businessAddress = business.address
+              // Buscar el servicio
+              const service = business.services?.find(s => s.id === appointment.serviceId)
+              if (service) {
+                appointment.serviceName = service.name
+                appointment.servicePrice = service.price
+                appointment.serviceDuration = service.durationMinutes
+              }
             }
             allAppointments.push(appointment)
           })
@@ -431,6 +439,15 @@ export default function CalendarPage() {
                               </div>
                               <div className="space-y-1 text-sm text-muted-foreground">
                                 <p><strong>Negocio:</strong> {apt.businessName}</p>
+                                {apt.businessAddress && (
+                                  <p><strong>Dirección:</strong> {apt.businessAddress}</p>
+                                )}
+                                {apt.serviceName && (
+                                  <p><strong>Servicio:</strong> {apt.serviceName}
+                                    {apt.serviceDuration && ` (${apt.serviceDuration} min)`}
+                                    {apt.servicePrice && ` - $${apt.servicePrice.toLocaleString()}`}
+                                  </p>
+                                )}
                                 <p><strong>Hora:</strong> {new Date(apt.startsAt).toLocaleTimeString('es-ES', { 
                                   hour: '2-digit', 
                                   minute: '2-digit' 

@@ -54,16 +54,39 @@ export default function MisCitasPage() {
     // Consultar citas donde el usuario es el cliente
     const q = query(
       collection(db, "appointments"),
-      where("clientId", "==", user.uid),
-      where("status", "in", ["confirmed", "pending"]),
-      orderBy("date", "asc")
+      where("client.uid", "==", user.uid),
+      orderBy("startsAt", "asc")
     )
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
+    const unsubscribe = onSnapshot(q, async (snapshot) => {
       const appointmentsData = []
-      snapshot.forEach((doc) => {
-        appointmentsData.push({ id: doc.id, ...doc.data() })
-      })
+      for (const doc of snapshot.docs) {
+        const appointment = { id: doc.id, ...doc.data() }
+        
+        // Obtener información del negocio y servicio
+        if (appointment.businessId) {
+          try {
+            const businessDoc = await getDoc(doc(db, "businesses", appointment.businessId))
+            if (businessDoc.exists()) {
+              const business = businessDoc.data()
+              appointment.businessName = business.name
+              appointment.businessAddress = business.address
+              
+              // Buscar el servicio
+              const service = business.services?.find(s => s.id === appointment.serviceId)
+              if (service) {
+                appointment.serviceName = service.name
+                appointment.servicePrice = service.price
+                appointment.serviceDuration = service.durationMinutes
+              }
+            }
+          } catch (error) {
+            console.error("Error loading business data:", error)
+          }
+        }
+        
+        appointmentsData.push(appointment)
+      }
       setAppointments(appointmentsData)
       setLoading(false)
     })
@@ -248,10 +271,22 @@ export default function MisCitasPage() {
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div>
-                      <CardTitle className="text-lg">{appointment.serviceName}</CardTitle>
+                      <CardTitle className="text-lg">
+                        {appointment.serviceName || 'Servicio no especificado'}
+                      </CardTitle>
                       <p className="text-sm text-muted-foreground mt-1">
                         {appointment.businessName}
                       </p>
+                      {appointment.serviceDuration && (
+                        <p className="text-xs text-muted-foreground">
+                          Duración: {appointment.serviceDuration} minutos
+                        </p>
+                      )}
+                      {appointment.servicePrice && (
+                        <p className="text-xs text-muted-foreground">
+                          Precio: ${appointment.servicePrice.toLocaleString()}
+                        </p>
+                      )}
                     </div>
                     {getStatusBadge(appointment.status)}
                   </div>

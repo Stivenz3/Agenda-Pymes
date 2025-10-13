@@ -82,6 +82,14 @@ export default function AnalyticsPage() {
             const business = userBusinesses.find(b => b.id === appointment.businessId)
             if (business) {
               appointment.businessName = business.name
+              appointment.businessAddress = business.address
+              // Buscar el servicio
+              const service = business.services?.find(s => s.id === appointment.serviceId)
+              if (service) {
+                appointment.serviceName = service.name
+                appointment.servicePrice = service.price
+                appointment.serviceDuration = service.durationMinutes
+              }
             }
             allAppointments.push(appointment)
           })

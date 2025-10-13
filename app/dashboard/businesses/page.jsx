@@ -144,7 +144,8 @@ export default function BusinessesPage() {
     e.preventDefault()
     const form = e.currentTarget
     const name = form.name.value.trim()
-    if (!name) return
+    const address = form.address.value.trim()
+    if (!name || !address) return
     
     // Generar código único
     const code = await generateUniqueCode()
@@ -152,6 +153,7 @@ export default function BusinessesPage() {
     await addDoc(collection(db, "businesses"), {
       ownerUid: user.uid,
       name,
+      address,
       code, // Código único para que los clientes accedan
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       services: [],
@@ -211,7 +213,11 @@ export default function BusinessesPage() {
                   <label className="text-sm font-medium">Nombre del negocio</label>
                   <Input name="name" placeholder="Barbería Andrés" className="mt-1" required />
                 </div>
-                <div className="flex items-end">
+                <div>
+                  <label className="text-sm font-medium">Dirección</label>
+                  <Input name="address" placeholder="Calle 123 #45-67, Bogotá" className="mt-1" required />
+                </div>
+                <div className="md:col-span-2 flex items-end">
                   <Button type="submit" className="w-full" disabled={!paid}>Crear negocio</Button>
                 </div>
               </form>
@@ -253,6 +259,15 @@ export default function BusinessesPage() {
                           )}
                         </div>
                       </div>
+
+                      {/* Dirección */}
+                      {b.address && (
+                        <div className="mb-3">
+                          <p className="text-sm text-muted-foreground">
+                            📍 {b.address}
+                          </p>
+                        </div>
+                      )}
 
                       {/* PIN Section */}
                       <div className="mb-4">

@@ -60,10 +60,11 @@ function buildTemplates(event, data) {
       const title = "Nueva reserva creada"
       const lines = [
         `Negocio: ${data.businessName}`,
+        data.businessAddress ? `Dirección: ${data.businessAddress}` : null,
         `Cliente: ${data.clientName} (${data.clientPhone || "sin teléfono"})`,
         `Servicio: ${data.serviceName}`,
         `Fecha: ${data.dateText}`,
-      ]
+      ].filter(Boolean)
       const cta = { href: `https://agendat.vercel.app/mis-citas`, label: "Ver mis citas" }
       const wa = `✅ Nueva reserva\n${lines.join("\n")}\nID: ${data.appointmentId}`
       return { title, html: renderEmail({ title, lines, cta }), whatsapp: wa }
@@ -72,9 +73,10 @@ function buildTemplates(event, data) {
       const title = "Tu reserva fue confirmada"
       const lines = [
         `Negocio: ${data.businessName}`,
+        data.businessAddress ? `Dirección: ${data.businessAddress}` : null,
         `Servicio: ${data.serviceName}`,
         `Fecha: ${data.dateText}`,
-      ]
+      ].filter(Boolean)
       const cta = { href: `https://agendat.vercel.app/mis-citas`, label: "Ver detalles" }
       const wa = `✅ Reserva confirmada\n${lines.join("\n")}`
       return { title, html: renderEmail({ title, lines, cta }), whatsapp: wa }
@@ -83,10 +85,12 @@ function buildTemplates(event, data) {
       const title = "Reserva cancelada por el cliente"
       const lines = [
         `Negocio: ${data.businessName}`,
+        data.businessAddress ? `Dirección: ${data.businessAddress}` : null,
         `Cliente: ${data.clientName}`,
+        `Servicio: ${data.serviceName}`,
         `Motivo: ${data.reason || "No especificado"}`,
         `Fecha: ${data.dateText}`,
-      ]
+      ].filter(Boolean)
       const wa = `⚠️ Reserva cancelada por el cliente\n${lines.join("\n")}`
       return { title, html: renderEmail({ title, lines }), whatsapp: wa }
     }
@@ -94,9 +98,11 @@ function buildTemplates(event, data) {
       const title = "Tu reserva fue cancelada por el negocio"
       const lines = [
         `Negocio: ${data.businessName}`,
+        data.businessAddress ? `Dirección: ${data.businessAddress}` : null,
+        `Servicio: ${data.serviceName}`,
         `Motivo: ${data.reason || "No especificado"}`,
         `Fecha: ${data.dateText}`,
-      ]
+      ].filter(Boolean)
       const wa = `⚠️ Reserva cancelada por el negocio\n${lines.join("\n")}`
       return { title, html: renderEmail({ title, lines }), whatsapp: wa }
     }
