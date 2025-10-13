@@ -51,8 +51,11 @@ export default function AnalyticsPage() {
 
   // Cargar datos en tiempo real
   useEffect(() => {
+    if (!user) return
+    
+    let unsubscribe = null
+    
     const loadData = async () => {
-      if (!user) return
       setLoading(true)
       
       try {
@@ -72,7 +75,7 @@ export default function AnalyticsPage() {
         const businessIds = userBusinesses.map(b => b.id)
         const appointmentQ = query(collection(db, "appointments"), where("businessId", "in", businessIds))
         
-        const unsubscribe = onSnapshot(appointmentQ, (snapshot) => {
+        unsubscribe = onSnapshot(appointmentQ, (snapshot) => {
           const allAppointments = []
           snapshot.forEach((doc) => {
             const appointment = { id: doc.id, ...doc.data() }
@@ -89,20 +92,13 @@ export default function AnalyticsPage() {
           setLoading(false)
         })
         
-        // Retornar función de limpieza
-        return unsubscribe
       } catch (error) {
         console.error("Error loading data:", error)
         setLoading(false)
       }
     }
     
-    let unsubscribe
-    const setupListener = async () => {
-      unsubscribe = await loadData()
-    }
-    
-    setupListener()
+    loadData()
     
     return () => {
       if (unsubscribe) {
