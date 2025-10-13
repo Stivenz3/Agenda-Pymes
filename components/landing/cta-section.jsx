@@ -1,8 +1,13 @@
+"use client"
+
 import { Button } from "@/components/ui/button"
 import { Calendar } from "lucide-react"
 import Link from "next/link"
+import { useAuth } from "@/lib/auth-provider"
 
 export default function CTASection() {
+  const { user } = useAuth()
+  
   return (
     <section className="py-20 px-4 bg-primary text-primary-foreground">
       <div className="max-w-4xl mx-auto text-center">
@@ -12,9 +17,9 @@ export default function CTASection() {
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Button asChild size="lg" variant="secondary" className="text-lg px-8 py-6">
-            <Link href="/registro">
+            <Link href={user ? "/dashboard" : "/registro"}>
               <Calendar className="w-5 h-5 mr-2" />
-              Probar gratis 14 días
+              {user ? "Ir al Dashboard" : "Probar gratis 14 días"}
             </Link>
           </Button>
         </div>
