@@ -468,7 +468,7 @@ export default function AppointmentsPage() {
                 <a href="/mis-citas">Ver mis citas</a>
               </Button>
               <Button asChild variant="outline">
-                <a href="/pago">Crear negocio ($2)</a>
+                <a href="/pago">Crear negocio ($3)</a>
               </Button>
             </div>
           </div>

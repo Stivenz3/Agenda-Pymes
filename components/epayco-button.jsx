@@ -3,13 +3,13 @@
 import { useEffect, useRef } from 'react'
 
 export default function EpaycoButton() {
-  const scriptRef = useRef(null)
+  const containerRef = useRef(null)
 
   useEffect(() => {
-    // Limpiar script anterior si existe
-    if (scriptRef.current) {
-      scriptRef.current.remove()
-    }
+    if (!containerRef.current) return
+
+    // Limpiar contenido anterior
+    containerRef.current.innerHTML = ''
 
     // Crear el script de ePayco
     const script = document.createElement('script')
@@ -30,22 +30,21 @@ export default function EpaycoButton() {
     script.setAttribute('data-epayco-confirmation', 'https://agendat.vercel.app/pago/gracias')
     script.setAttribute('data-epayco-button', 'https://multimedia.epayco.co/dashboard/btns/btn3.png')
 
-    // Agregar el script al DOM
-    document.body.appendChild(script)
-    scriptRef.current = script
+    // Agregar el script al contenedor
+    containerRef.current.appendChild(script)
 
     // Cleanup function
     return () => {
-      if (scriptRef.current) {
-        scriptRef.current.remove()
+      if (containerRef.current) {
+        containerRef.current.innerHTML = ''
       }
     }
   }, [])
 
   return (
     <div className="w-full">
-      <form>
-        {/* El script se carga dinámicamente */}
+      <form ref={containerRef}>
+        {/* El script se carga dinámicamente aquí */}
       </form>
     </div>
   )

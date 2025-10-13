@@ -5,7 +5,7 @@ import Link from "next/link"
 
 const plan = {
   name: "Acceso total",
-  price: "$2",
+  price: "$3",
   description: "Pago único, acceso completo a todas las funciones",
   features: [
     "Reservas ilimitadas",
@@ -15,8 +15,8 @@ const plan = {
     "Métricas y reportes",
     "Pagos online (Stripe/Wompi)",
   ],
-  cta: "Comprar por $2",
-  href: "/precios",
+  cta: "Comprar por $3",
+  href: "/pago",
 }
 
 export default function PricingSection() {

@@ -92,7 +92,7 @@ Sistema de reservas y recordatorios automáticos diseñado para pequeñas empres
 ## 📱 Flujo de Usuario
 
 ### Para Dueños de Negocio:
-1. Se registran y pagan $2 para crear negocios
+1. Se registran y pagan $3 para crear negocios
 2. Crean su negocio y reciben un PIN único
 3. Configuran servicios y horarios
 4. Comparten el PIN con sus clientes

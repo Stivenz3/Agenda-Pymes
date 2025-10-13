@@ -203,7 +203,7 @@ export default function BusinessesPage() {
             <CardContent>
               {!paid && (
                 <div className="mb-4 text-sm text-muted-foreground">
-                  Debes pagar $2 para crear negocios. <Link className="text-primary underline" href="/pago">Ir a pagar</Link>
+                  Debes pagar $3 para crear negocios. <Link className="text-primary underline" href="/pago">Ir a pagar</Link>
                 </div>
               )}
               <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-2 gap-3">

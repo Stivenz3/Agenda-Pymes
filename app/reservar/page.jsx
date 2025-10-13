@@ -213,7 +213,7 @@ export default function ReservarPage() {
               <p className="text-sm text-muted-foreground">
                 ¿Eres dueño de un negocio?{" "}
                 <a href="/pago" className="text-primary underline">
-                  Crea tu negocio por $2
+                  Crea tu negocio por $3
                 </a>
               </p>
             </div>

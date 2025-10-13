@@ -165,7 +165,7 @@ export default function Navbar() {
                   {!userData?.paid && (
                     <Link href="/pago" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent text-primary">
                       <Calendar className="w-4 h-4" />
-                      Crear Negocio ($2)
+                      Crear Negocio ($3)
                     </Link>
                   )}
                   
@@ -318,7 +318,7 @@ export default function Navbar() {
                   onClick={closeMobileMenu}
                 >
                   <Calendar className="w-5 h-5" />
-                  <span className="font-medium">Crear Negocio ($2)</span>
+                  <span className="font-medium">Crear Negocio ($3)</span>
                 </Link>
               </>
             )}
