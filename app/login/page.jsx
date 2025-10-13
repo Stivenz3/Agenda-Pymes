@@ -12,35 +12,72 @@ import { signInWithEmailAndPassword, signInWithPopup, sendEmailVerification } fr
 import { db } from "@/lib/db"
 import { doc, setDoc, serverTimestamp } from "firebase/firestore"
 import { useDialog } from "@/components/dialog-provider"
+import { useFormValidation, ValidationError, ValidationStatus } from "@/components/form-validation"
+import { useState } from "react"
 
 export default function LoginPage() {
-  const { showEmailVerification, showSuccess, showConfirm } = useDialog()
+  const { showEmailVerification, showSuccess, showConfirm, showError } = useDialog()
+  const { errors, handleBlur, handleChange, hasErrors, isFieldValid, isFieldInvalid, setErrors } = useFormValidation()
+  const [isSubmitting, setIsSubmitting] = useState(false)
   
   const handleSubmit = async (e) => {
     e.preventDefault()
-    const form = e.currentTarget
-    const email = form.email.value
-    const password = form.password.value
-    const userCredential = await signInWithEmailAndPassword(auth, email, password)
-    const user = userCredential.user
+    setIsSubmitting(true)
     
-    // Verificar si el email está verificado
-    if (!user.emailVerified) {
-      showConfirm(
-        `Tu cuenta no ha sido verificada. ¿Quieres que te enviemos un nuevo email de verificación?\n\nEmail: ${email}`,
-        "Email no verificado",
-        async () => {
-          await sendEmailVerification(user)
-          showEmailVerification(email)
-        }
-      )
-      return
+    try {
+      const form = e.currentTarget
+      const email = form.email.value
+      const password = form.password.value
+      
+      // Validar campos antes de enviar
+      const emailError = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'Formato de email inválido' : null
+      const passwordError = password.length < 6 ? 'La contraseña debe tener al menos 6 caracteres' : null
+      
+      if (emailError || passwordError) {
+        setErrors({
+          email: emailError,
+          password: passwordError
+        })
+        setIsSubmitting(false)
+        return
+      }
+      
+      const userCredential = await signInWithEmailAndPassword(auth, email, password)
+      const user = userCredential.user
+      
+      // Verificar si el email está verificado
+      if (!user.emailVerified) {
+        showConfirm(
+          `Tu cuenta no ha sido verificada. ¿Quieres que te enviemos un nuevo email de verificación?\n\nEmail: ${email}`,
+          "Email no verificado",
+          async () => {
+            await sendEmailVerification(user)
+            showEmailVerification(email)
+          }
+        )
+        return
+      }
+      
+      showSuccess("Sesión iniciada correctamente")
+      setTimeout(() => {
+        window.location.href = "/dashboard"
+      }, 1500)
+    } catch (error) {
+      console.error("Error signing in:", error)
+      if (error.code === 'auth/user-not-found') {
+        showError("No existe una cuenta con este email. Verifica el email o crea una cuenta nueva.")
+      } else if (error.code === 'auth/wrong-password') {
+        showError("Contraseña incorrecta. Verifica tu contraseña e intenta de nuevo.")
+      } else if (error.code === 'auth/invalid-email') {
+        showError("El formato del email no es válido.")
+      } else if (error.code === 'auth/too-many-requests') {
+        showError("Demasiados intentos fallidos. Espera unos minutos e intenta de nuevo.")
+      } else {
+        showError("Error al iniciar sesión. Verifica tus datos e intenta de nuevo.")
+      }
+    } finally {
+      setIsSubmitting(false)
     }
-    
-    showSuccess("Sesión iniciada correctamente")
-    setTimeout(() => {
-      window.location.href = "/dashboard"
-    }, 1500)
   }
 
   const loginWithGoogle = async () => {
@@ -79,13 +116,35 @@ export default function LoginPage() {
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div>
                     <label className="text-sm font-medium">Email</label>
-                    <Input name="email" type="email" required placeholder="tu@email.com" className="mt-1" />
+                    <Input 
+                      name="email" 
+                      type="email" 
+                      required 
+                      placeholder="tu@email.com" 
+                      className="mt-1" 
+                      onBlur={handleBlur}
+                      onChange={handleChange}
+                    />
+                    <ValidationError error={errors.email} />
+                    <ValidationStatus isValid={isFieldValid('email')} isInvalid={isFieldInvalid('email')} />
                   </div>
                   <div>
                     <label className="text-sm font-medium">Contraseña</label>
-                    <Input name="password" type="password" required placeholder="••••••••" className="mt-1" />
+                    <Input 
+                      name="password" 
+                      type="password" 
+                      required 
+                      placeholder="••••••••" 
+                      className="mt-1" 
+                      onBlur={handleBlur}
+                      onChange={handleChange}
+                    />
+                    <ValidationError error={errors.password} />
+                    <ValidationStatus isValid={isFieldValid('password')} isInvalid={isFieldInvalid('password')} />
                   </div>
-                  <Button type="submit" className="w-full">Entrar</Button>
+                  <Button type="submit" className="w-full" disabled={isSubmitting || hasErrors}>
+                    {isSubmitting ? "Iniciando sesión..." : "Entrar"}
+                  </Button>
                 </form>
                 <div className="text-center text-sm text-muted-foreground my-3">o ingresar con</div>
                 <Button onClick={loginWithGoogle} variant="outline" className="w-full flex items-center justify-center gap-2">
