@@ -20,6 +20,7 @@ export default function BusinessesPage() {
   const [paid, setPaid] = useState(false)
   const [editingServices, setEditingServices] = useState(null)
   const [editingName, setEditingName] = useState(null)
+  const [editingAddress, setEditingAddress] = useState(null)
   const [loading, setLoading] = useState(true)
 
   const load = async () => {
@@ -137,6 +138,27 @@ export default function BusinessesPage() {
     } catch (error) {
       console.error("❌ Error updating name:", error)
       showError("Error al actualizar el nombre")
+    }
+  }
+
+  const handleUpdateAddress = async (businessId, newAddress) => {
+    if (!newAddress.trim()) {
+      showAlert("La dirección no puede estar vacía", "Campo requerido", "warning")
+      return
+    }
+    
+    try {
+      console.log("Actualizando negocio:", businessId, "con dirección:", newAddress.trim())
+      await updateDoc(doc(db, "businesses", businessId), {
+        address: newAddress.trim()
+      })
+      console.log("✅ Dirección actualizada en la base de datos")
+      showSuccess("Dirección actualizada correctamente")
+      setEditingAddress(null)
+      await load()
+    } catch (error) {
+      console.error("❌ Error updating address:", error)
+      showError("Error al actualizar la dirección")
     }
   }
 
@@ -261,13 +283,27 @@ export default function BusinessesPage() {
                       </div>
 
                       {/* Dirección */}
-                      {b.address && (
-                        <div className="mb-3">
-                          <p className="text-sm text-muted-foreground">
-                            📍 {b.address}
-                          </p>
-                        </div>
-                      )}
+                      <div className="mb-3">
+                        {editingAddress?.id === b.id ? (
+                          <EditAddressForm 
+                            business={b} 
+                            onSave={handleUpdateAddress} 
+                            onCancel={() => setEditingAddress(null)} 
+                          />
+                        ) : (
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <p className="text-sm text-muted-foreground">
+                              📍 {b.address || "Sin dirección"}
+                            </p>
+                            <button 
+                              onClick={() => setEditingAddress(b)}
+                              className="text-xs text-muted-foreground hover:text-primary underline"
+                            >
+                              Editar
+                            </button>
+                          </div>
+                        )}
+                      </div>
 
                       {/* PIN Section */}
                       <div className="mb-4">
@@ -475,6 +511,44 @@ function EditNameForm({ business, onSave, onCancel }) {
         onChange={(e) => setName(e.target.value)}
         onKeyDown={handleKeyDown}
         className="text-sm font-medium"
+        autoFocus
+      />
+      <Button size="sm" onClick={handleSave}>
+        ✓
+      </Button>
+      <Button size="sm" variant="outline" onClick={onCancel}>
+        ✕
+      </Button>
+    </div>
+  )
+}
+
+// Componente para editar la dirección del negocio
+function EditAddressForm({ business, onSave, onCancel }) {
+  const [address, setAddress] = useState(business.address || "")
+
+  const handleSave = () => {
+    if (address.trim()) {
+      onSave(business.id, address)
+    }
+  }
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      handleSave()
+    } else if (e.key === 'Escape') {
+      onCancel()
+    }
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <Input 
+        value={address}
+        onChange={(e) => setAddress(e.target.value)}
+        onKeyDown={handleKeyDown}
+        className="text-sm"
+        placeholder="Calle 123 #45-67, Bogotá"
         autoFocus
       />
       <Button size="sm" onClick={handleSave}>
