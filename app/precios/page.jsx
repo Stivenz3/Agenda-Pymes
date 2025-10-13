@@ -8,7 +8,7 @@ import Link from "next/link"
 
 const plan = {
   name: "Acceso total",
-  price: "$2",
+  price: "$3",
   description: "Pago único, acceso completo a todas las funciones",
   features: [
     "Reservas ilimitadas",
@@ -33,7 +33,7 @@ export default function PricingPage() {
           <div className="max-w-4xl mx-auto">
             <h1 className="text-4xl md:text-5xl font-bold text-center mb-6 text-balance">Compra única, acceso completo</h1>
             <p className="text-lg text-muted-foreground text-center mb-12 max-w-2xl mx-auto">
-              Paga solo $2 y disfruta de todas las funciones de Agenda-T sin límites.
+              Paga solo $3 y disfruta de todas las funciones de Agenda-T sin límites.
             </p>
 
             <Card className="border-primary shadow-lg">
@@ -57,7 +57,7 @@ export default function PricingPage() {
               </CardContent>
               <CardFooter>
                 <Button asChild className="w-full">
-                  <Link href="/registro">Comprar por $2</Link>
+                  <Link href="/registro">Comprar por $3</Link>
                 </Button>
               </CardFooter>
             </Card>
