@@ -339,18 +339,6 @@ export default function BusinessesPage() {
                         >
                           👁️ Ver público
                         </Link>
-                        {b.code && (
-                          <button 
-                            onClick={() => {
-                              const message = `Reserva en ${b.name}!\n\n🔗 Link directo: agendat.vercel.app/b/${b.code}\n\nO ve a: agendat.vercel.app/reservar\nIngresa el PIN: ${b.code}`
-                              navigator.clipboard.writeText(message)
-                              showSuccess('Mensaje copiado al portapapeles!')
-                            }}
-                            className="flex-1 px-4 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-                          >
-                            📋 Copiar mensaje
-                          </button>
-                        )}
                       </div>
 
                       {/* Service Editor */}
