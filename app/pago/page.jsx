@@ -8,10 +8,18 @@ import { useDialog } from "@/components/dialog-provider"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import EpaycoButton from "@/components/epayco-button"
+import { useEffect } from "react"
 
 export default function PagoPage() {
   const { user } = useAuth()
   const { showAlert, showSuccess, showError } = useDialog()
+
+  // Redirigir a login si no está autenticado
+  useEffect(() => {
+    if (!user) {
+      window.location.href = "/login"
+    }
+  }, [user])
 
   const handlePay = () => {
     if (!user) {

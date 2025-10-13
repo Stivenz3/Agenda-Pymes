@@ -57,7 +57,7 @@ export default function PricingPage() {
               </CardContent>
               <CardFooter>
                 <Button asChild className="w-full">
-                  <Link href="/registro">Comprar por $3</Link>
+                  <Link href="/pago">Comprar por $3</Link>
                 </Button>
               </CardFooter>
             </Card>
