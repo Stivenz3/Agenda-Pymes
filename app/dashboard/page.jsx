@@ -73,11 +73,17 @@ export default function DashboardPage() {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Funcionalidades básicas - siempre visibles */}
             <a href="/dashboard/businesses" className="p-4 rounded-lg border bg-card hover:bg-accent transition">
-              <div className="font-semibold mb-2">🏢 Negocios</div>
+              <div className="font-semibold mb-2 flex items-center gap-2">
+                🏢 Negocios
+                <Crown className="w-4 h-4 text-yellow-500" />
+              </div>
               <div className="text-sm text-muted-foreground">Crea y gestiona tus negocios</div>
             </a>
             <a href="/dashboard/appointments" className="p-4 rounded-lg border bg-card hover:bg-accent transition">
-              <div className="font-semibold mb-2">📅 Citas</div>
+              <div className="font-semibold mb-2 flex items-center gap-2">
+                📅 Citas
+                <Crown className="w-4 h-4 text-yellow-500" />
+              </div>
               <div className="text-sm text-muted-foreground">Agenda, consulta y administra</div>
             </a>
             

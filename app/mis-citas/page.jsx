@@ -54,8 +54,7 @@ export default function MisCitasPage() {
     // Consultar citas donde el usuario es el cliente
     const q = query(
       collection(db, "appointments"),
-      where("client.uid", "==", user.uid),
-      orderBy("startsAt", "asc")
+      where("client.uid", "==", user.uid)
     )
 
     const unsubscribe = onSnapshot(q, async (snapshot) => {
@@ -87,6 +86,9 @@ export default function MisCitasPage() {
         
         appointmentsData.push(appointment)
       }
+      
+      // Ordenar por fecha de inicio
+      appointmentsData.sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt))
       setAppointments(appointmentsData)
       setLoading(false)
     })
