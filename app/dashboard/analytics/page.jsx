@@ -49,7 +49,7 @@ export default function AnalyticsPage() {
     loadUserData()
   }, [user])
 
-  // Cargar datos
+  // Cargar datos en tiempo real
   useEffect(() => {
     const loadData = async () => {
       if (!user) return
@@ -68,28 +68,47 @@ export default function AnalyticsPage() {
           return
         }
         
-        // Cargar citas de todos los negocios
+        // Configurar listener en tiempo real para citas
         const businessIds = userBusinesses.map(b => b.id)
         const appointmentQ = query(collection(db, "appointments"), where("businessId", "in", businessIds))
-        const appointmentSnap = await getDocs(appointmentQ)
-        const allAppointments = appointmentSnap.docs.map((d) => {
-          const appointment = { id: d.id, ...d.data() }
-          const business = userBusinesses.find(b => b.id === appointment.businessId)
-          if (business) {
-            appointment.businessName = business.name
-          }
-          return appointment
+        
+        const unsubscribe = onSnapshot(appointmentQ, (snapshot) => {
+          const allAppointments = []
+          snapshot.forEach((doc) => {
+            const appointment = { id: doc.id, ...doc.data() }
+            const business = userBusinesses.find(b => b.id === appointment.businessId)
+            if (business) {
+              appointment.businessName = business.name
+            }
+            allAppointments.push(appointment)
+          })
+          
+          // Ordenar por fecha de inicio
+          allAppointments.sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt))
+          setAppointments(allAppointments)
+          setLoading(false)
         })
         
-        setAppointments(allAppointments)
+        // Retornar función de limpieza
+        return unsubscribe
       } catch (error) {
         console.error("Error loading data:", error)
-      } finally {
         setLoading(false)
       }
     }
     
-    loadData()
+    let unsubscribe
+    const setupListener = async () => {
+      unsubscribe = await loadData()
+    }
+    
+    setupListener()
+    
+    return () => {
+      if (unsubscribe) {
+        unsubscribe()
+      }
+    }
   }, [user])
 
   // Filtrar datos por período y negocio
@@ -534,7 +553,7 @@ export default function AnalyticsPage() {
                   <div className="flex justify-between">
                     <span className="text-sm text-muted-foreground">Ingreso promedio:</span>
                     <span className="text-sm font-medium">
-                      ${metrics.totalAppointments > 0 ? (metrics.totalRevenue / metrics.totalAppointments).toFixed(0) : 0}
+                      ${metrics.completedAppointments > 0 ? (metrics.totalRevenue / metrics.completedAppointments).toFixed(0) : 0}
                     </span>
                   </div>
                 </div>

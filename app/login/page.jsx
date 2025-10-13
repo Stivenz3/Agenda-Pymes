@@ -124,6 +124,7 @@ export default function LoginPage() {
                       className="mt-1" 
                       onBlur={handleBlur}
                       onChange={handleChange}
+                      autoComplete="off"
                     />
                     <ValidationError error={errors.email} />
                     <ValidationStatus isValid={isFieldValid('email')} isInvalid={isFieldInvalid('email')} />
@@ -138,6 +139,7 @@ export default function LoginPage() {
                       className="mt-1" 
                       onBlur={handleBlur}
                       onChange={handleChange}
+                      autoComplete="off"
                     />
                     <ValidationError error={errors.password} />
                     <ValidationStatus isValid={isFieldValid('password')} isInvalid={isFieldInvalid('password')} />

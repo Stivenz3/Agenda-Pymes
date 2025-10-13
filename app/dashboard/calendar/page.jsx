@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import Link from "next/link"
-import { ChevronLeft, ChevronRight, Calendar, Clock, User, MapPin } from "lucide-react"
+import { ChevronLeft, ChevronRight, Calendar, Clock, User, MapPin, X } from "lucide-react"
 
 export default function CalendarPage() {
   const { user } = useAuth()
@@ -21,6 +21,8 @@ export default function CalendarPage() {
   const [currentDate, setCurrentDate] = useState(new Date())
   const [loading, setLoading] = useState(true)
   const [userData, setUserData] = useState(null)
+  const [selectedDay, setSelectedDay] = useState(null)
+  const [dayAppointments, setDayAppointments] = useState([])
 
   // Cargar datos del usuario
   useEffect(() => {
@@ -38,7 +40,7 @@ export default function CalendarPage() {
     loadUserData()
   }, [user])
 
-  // Cargar negocios y citas
+  // Cargar negocios y citas en tiempo real
   useEffect(() => {
     const loadData = async () => {
       if (!user) return
@@ -57,28 +59,47 @@ export default function CalendarPage() {
           return
         }
         
-        // Cargar citas de todos los negocios
+        // Configurar listener en tiempo real para citas
         const businessIds = userBusinesses.map(b => b.id)
         const appointmentQ = query(collection(db, "appointments"), where("businessId", "in", businessIds))
-        const appointmentSnap = await getDocs(appointmentQ)
-        const allAppointments = appointmentSnap.docs.map((d) => {
-          const appointment = { id: d.id, ...d.data() }
-          const business = userBusinesses.find(b => b.id === appointment.businessId)
-          if (business) {
-            appointment.businessName = business.name
-          }
-          return appointment
+        
+        const unsubscribe = onSnapshot(appointmentQ, (snapshot) => {
+          const allAppointments = []
+          snapshot.forEach((doc) => {
+            const appointment = { id: doc.id, ...doc.data() }
+            const business = userBusinesses.find(b => b.id === appointment.businessId)
+            if (business) {
+              appointment.businessName = business.name
+            }
+            allAppointments.push(appointment)
+          })
+          
+          // Ordenar por fecha de inicio
+          allAppointments.sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt))
+          setAppointments(allAppointments)
+          setLoading(false)
         })
         
-        setAppointments(allAppointments)
+        // Retornar función de limpieza
+        return unsubscribe
       } catch (error) {
         console.error("Error loading data:", error)
-      } finally {
         setLoading(false)
       }
     }
     
-    loadData()
+    let unsubscribe
+    const setupListener = async () => {
+      unsubscribe = await loadData()
+    }
+    
+    setupListener()
+    
+    return () => {
+      if (unsubscribe) {
+        unsubscribe()
+      }
+    }
   }, [user])
 
   // Filtrar citas por negocio seleccionado
@@ -133,6 +154,17 @@ export default function CalendarPage() {
 
   const goToToday = () => {
     setCurrentDate(new Date())
+  }
+
+  const handleDayClick = (day) => {
+    const dayAppointments = getAppointmentsForDay(day)
+    setSelectedDay(day)
+    setDayAppointments(dayAppointments)
+  }
+
+  const closeDayModal = () => {
+    setSelectedDay(null)
+    setDayAppointments([])
   }
 
   const getStatusColor = (status) => {
@@ -277,9 +309,10 @@ export default function CalendarPage() {
                   return (
                     <div
                       key={index}
-                      className={`min-h-[120px] p-2 border rounded-lg ${
+                      className={`min-h-[120px] p-2 border rounded-lg cursor-pointer hover:bg-accent transition-colors ${
                         isCurrentMonth ? 'bg-background' : 'bg-muted/30'
                       } ${isToday ? 'ring-2 ring-primary' : ''}`}
+                      onClick={() => handleDayClick(day)}
                     >
                       <div className={`text-sm font-medium mb-1 ${
                         isCurrentMonth ? 'text-foreground' : 'text-muted-foreground'
@@ -367,6 +400,62 @@ export default function CalendarPage() {
               </CardContent>
             </Card>
           </div>
+
+          {/* Modal para mostrar citas del día */}
+          {selectedDay && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <Card className="w-full max-w-2xl max-h-[80vh] overflow-hidden">
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <CardTitle>
+                    Citas del {selectedDay.toLocaleDateString('es-ES', { 
+                      weekday: 'long', 
+                      year: 'numeric', 
+                      month: 'long', 
+                      day: 'numeric' 
+                    })}
+                  </CardTitle>
+                  <Button variant="ghost" size="sm" onClick={closeDayModal}>
+                    <X className="w-4 h-4" />
+                  </Button>
+                </CardHeader>
+                <CardContent className="overflow-y-auto">
+                  {dayAppointments.length === 0 ? (
+                    <p className="text-muted-foreground text-center py-8">No hay citas para este día</p>
+                  ) : (
+                    <div className="space-y-4">
+                      {dayAppointments.map((apt) => (
+                        <div key={apt.id} className="border rounded-lg p-4">
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-2">
+                                <h4 className="font-semibold">{apt.client?.name}</h4>
+                                <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(apt.status)}`}>
+                                  {getStatusText(apt.status)}
+                                </span>
+                              </div>
+                              <div className="space-y-1 text-sm text-muted-foreground">
+                                <p><strong>Negocio:</strong> {apt.businessName}</p>
+                                <p><strong>Hora:</strong> {new Date(apt.startsAt).toLocaleTimeString('es-ES', { 
+                                  hour: '2-digit', 
+                                  minute: '2-digit' 
+                                })}</p>
+                                {apt.client?.phone && (
+                                  <p><strong>Teléfono:</strong> {apt.client.phone}</p>
+                                )}
+                                {apt.client?.email && (
+                                  <p><strong>Email:</strong> {apt.client.email}</p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
         </main>
         <Footer />
       </div>

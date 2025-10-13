@@ -84,6 +84,11 @@ export default function Navbar() {
             <Link href="/reservar" className="text-sm font-medium hover:text-primary transition-colors">
               Reservar Cita
             </Link>
+            {user && (
+              <Link href="/mis-citas" className="text-sm font-medium hover:text-primary transition-colors">
+                Mis Citas
+              </Link>
+            )}
             <Link href="/precios" className="text-sm font-medium hover:text-primary transition-colors">
               Precios
             </Link>

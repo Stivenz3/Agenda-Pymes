@@ -10,6 +10,7 @@ import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Lock, Crown } from "lucide-react"
+import Link from "next/link"
 
 export default function DashboardPage() {
   const { user } = useAuth()
@@ -114,7 +115,7 @@ export default function DashboardPage() {
                       <Lock className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
                       <p className="text-sm font-medium mb-2">Funcionalidad Premium</p>
                       <Button size="sm" asChild>
-                        <a href="/pago">Desbloquear por $3</a>
+                        <Link href="/pago">Desbloquear por $3</Link>
                       </Button>
                     </div>
                   </div>
@@ -134,7 +135,7 @@ export default function DashboardPage() {
                       <Lock className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
                       <p className="text-sm font-medium mb-2">Funcionalidad Premium</p>
                       <Button size="sm" asChild>
-                        <a href="/pago">Desbloquear por $3</a>
+                        <Link href="/pago">Desbloquear por $3</Link>
                       </Button>
                     </div>
                   </div>
@@ -158,7 +159,7 @@ export default function DashboardPage() {
                     </div>
                   </div>
                   <Button asChild>
-                    <a href="/pago">Actualizar a Premium</a>
+                    <Link href="/pago">Actualizar a Premium</Link>
                   </Button>
                 </div>
               </CardContent>
