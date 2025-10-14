@@ -6,17 +6,13 @@ import { Button } from "@/components/ui/button"
 import { useState, useRef } from "react"
 
 export default function DemoSection() {
-  const [isPlaying, setIsPlaying] = useState(false)
+  const [hasStarted, setHasStarted] = useState(false)
   const videoRef = useRef(null)
 
-  const togglePlay = () => {
-    if (videoRef.current) {
-      if (isPlaying) {
-        videoRef.current.pause()
-      } else {
-        videoRef.current.play()
-      }
-      setIsPlaying(!isPlaying)
+  const startVideo = () => {
+    if (videoRef.current && !hasStarted) {
+      videoRef.current.play()
+      setHasStarted(true)
     }
   }
 
@@ -35,30 +31,28 @@ export default function DemoSection() {
                 ref={videoRef}
                 className="w-full h-full object-cover"
                 poster="/demo-agenda-t-poster.jpg"
-                onPlay={() => setIsPlaying(true)}
-                onPause={() => setIsPlaying(false)}
-                onEnded={() => setIsPlaying(false)}
                 muted
                 loop
+                controls={false}
+                disablePictureInPicture
+                controlsList="nodownload nofullscreen noremoteplayback"
               >
                 <source src="/demo-agenda-t.mp4" type="video/mp4" />
                 Tu navegador no soporta videos HTML5.
               </video>
               
-              {/* Overlay de controles */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Button 
-                  size="lg" 
-                  className="rounded-full w-20 h-20 bg-black/50 hover:bg-black/70 border-2 border-white/20"
-                  onClick={togglePlay}
-                >
-                  {isPlaying ? (
-                    <div className="w-6 h-6 bg-white rounded-sm"></div>
-                  ) : (
+              {/* Overlay de controles - solo visible antes de empezar */}
+              {!hasStarted && (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <Button 
+                    size="lg" 
+                    className="rounded-full w-20 h-20 bg-black/50 hover:bg-black/70 border-2 border-white/20"
+                    onClick={startVideo}
+                  >
                     <Play className="w-8 h-8 ml-1 text-white" />
-                  )}
-                </Button>
-              </div>
+                  </Button>
+                </div>
+              )}
 
               {/* Mensaje sutil sobre el video */}
               <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
@@ -67,7 +61,7 @@ export default function DemoSection() {
                   <span className="text-xs text-white">Video sin audio - Solo demostrativo</span>
                 </div>
                 <div className="text-xs text-white/70 bg-black/30 px-2 py-1 rounded">
-                  {isPlaying ? "Reproduciendo..." : "Haz clic para reproducir"}
+                  {hasStarted ? "Reproduciendo en bucle..." : "Haz clic para reproducir"}
                 </div>
               </div>
             </div>
