@@ -1,5 +1,5 @@
-import { Resend } from "resend"
 import nodemailer from "nodemailer"
+import { sendEmail, isGmailConfigured } from "../../../../lib/mailer"
 
 // WhatsApp Cloud API helper
 async function sendWhatsAppMessage({ phone, body }) {
@@ -113,6 +113,18 @@ function buildTemplates(event, data) {
 
 export async function POST(req) {
   try {
+    // Permitir solo llamados desde el mismo origen (frontend propio) o desde Vercel cron
+    const origin = req.headers.get("origin") || ""
+    const host = req.headers.get("host") || ""
+    const authHeader = req.headers.get("authorization") || ""
+    const appUrl = process.env.APP_URL || "https://agendat.vercel.app"
+    const allowedHost = appUrl.replace(/^https?:\/\//, "")
+    const tokens = [process.env.NOTIFY_TOKEN, process.env.CRON_SECRET].filter(Boolean)
+    const tokenOk = tokens.length ? tokens.some((t) => authHeader === `Bearer ${t}`) : false
+    if ((!origin || (!origin.includes(allowedHost) && !host.includes(allowedHost))) && !tokenOk) {
+      return new Response(JSON.stringify({ ok: false, error: "Forbidden" }), { status: 403 })
+    }
+
     const { event, toEmail, toPhone, data } = await req.json()
     if (!event) return new Response(JSON.stringify({ ok: false, error: "Missing event" }), { status: 400 })
 
@@ -120,18 +132,11 @@ export async function POST(req) {
 
     const results = { email: null, whatsapp: null }
 
-    // Email via Resend o SMTP (fallback)
+    // Email via Gmail API (preferente) o SMTP (fallback). Resend eliminado.
     if (toEmail) {
-      const apiKey = process.env.RESEND_API_KEY
-      if (apiKey) {
-        const resend = new Resend(apiKey)
-        const resp = await resend.emails.send({
-          from: process.env.RESEND_FROM || "onboarding@resend.dev",
-          to: toEmail,
-          subject: title,
-          html,
-        })
-        results.email = resp?.id || true
+      if (isGmailConfigured()) {
+        const id = await sendEmail({ to: toEmail, subject: title, html, from: process.env.GMAIL_FROM || undefined })
+        results.email = id || true
       } else if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
         const transporter = nodemailer.createTransport({
           host: process.env.SMTP_HOST,
