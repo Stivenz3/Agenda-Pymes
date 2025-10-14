@@ -2,11 +2,11 @@
 
 import { useEffect, useRef } from 'react'
 
-export default function EpaycoButton() {
+export default function EpaycoButton({ userId }) {
   const containerRef = useRef(null)
 
   useEffect(() => {
-    if (!containerRef.current) return
+    if (!containerRef.current || !userId) return
 
     // Limpiar contenido anterior
     containerRef.current.innerHTML = ''
@@ -26,6 +26,7 @@ export default function EpaycoButton() {
     script.setAttribute('data-epayco-country', 'CO')
     script.setAttribute('data-epayco-test', 'false')
     script.setAttribute('data-epayco-external', 'false')
+    script.setAttribute('data-epayco-customer-id', userId) // Agregar el UID del usuario
     script.setAttribute('data-epayco-response', 'https://agendat.vercel.app/pago/confirmacion')
     script.setAttribute('data-epayco-confirmation', 'https://agendat.vercel.app/pago/gracias')
     script.setAttribute('data-epayco-button', 'https://multimedia.epayco.co/dashboard/btns/btn3.png')
@@ -39,7 +40,7 @@ export default function EpaycoButton() {
         containerRef.current.innerHTML = ''
       }
     }
-  }, [])
+  }, [userId])
 
   return (
     <div className="w-full">

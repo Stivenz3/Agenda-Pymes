@@ -11,19 +11,19 @@ import Link from "next/link"
 export default function GraciasPage() {
   const features = [
     {
-      icon: <Calendar className="w-6 h-6" />,
-      title: "Reservas ilimitadas",
-      description: "Gestiona todas las citas que necesites"
+      icon: <Users className="w-6 h-6" />,
+      title: "Creación ilimitada de negocios",
+      description: "Crea y gestiona todos los negocios que necesites"
     },
     {
-      icon: <Users className="w-6 h-6" />,
-      title: "Gestión de clientes",
-      description: "Organiza tu base de datos de clientes"
+      icon: <Calendar className="w-6 h-6" />,
+      title: "Gestión completa de reservas",
+      description: "Administra todas las citas y reservas de tus clientes"
     },
     {
       icon: <BarChart3 className="w-6 h-6" />,
-      title: "Métricas y reportes",
-      description: "Analiza el rendimiento de tu negocio"
+      title: "Métricas, reportes y calendario avanzado",
+      description: "Analiza el rendimiento y visualiza tu agenda completa"
     }
   ]
 

@@ -53,7 +53,7 @@ export default function PagoPage() {
               {/* Botón de pago - ePayco */}
               {user ? (
                 <div className="w-full">
-                  <EpaycoButton />
+                  <EpaycoButton userId={user?.uid} />
                   <p className="text-xs text-muted-foreground mt-3 text-center">
                     Pago seguro procesado por ePayco. Serás redirigido a su plataforma.
                   </p>

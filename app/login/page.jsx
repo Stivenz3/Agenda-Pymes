@@ -125,6 +125,10 @@ export default function LoginPage() {
                       onBlur={handleBlur}
                       onChange={handleChange}
                       autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="off"
+                      spellCheck="false"
+                      defaultValue=""
                     />
                     <ValidationError error={errors.email} />
                     <ValidationStatus isValid={isFieldValid('email')} isInvalid={isFieldInvalid('email')} />
@@ -140,6 +144,10 @@ export default function LoginPage() {
                       onBlur={handleBlur}
                       onChange={handleChange}
                       autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="off"
+                      spellCheck="false"
+                      defaultValue=""
                     />
                     <ValidationError error={errors.password} />
                     <ValidationStatus isValid={isFieldValid('password')} isInvalid={isFieldInvalid('password')} />

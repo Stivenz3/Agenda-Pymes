@@ -212,9 +212,9 @@ export default function ReservarPage() {
             <div className="mt-6 text-center">
               <p className="text-sm text-muted-foreground">
                 ¿Eres dueño de un negocio?{" "}
-                <a href="/pago" className="text-primary underline">
+                <Link href="/pago" className="text-primary underline">
                   Crea tu negocio por $3
-                </a>
+                </Link>
               </p>
             </div>
           )}
@@ -224,9 +224,9 @@ export default function ReservarPage() {
             <div className="mt-6 text-center">
               <p className="text-sm text-muted-foreground">
                 ¿Eres dueño de un negocio?{" "}
-                <a href="/registro" className="text-primary underline">
+                <Link href="/registro" className="text-primary underline">
                   Regístrate y crea tu negocio
-                </a>
+                </Link>
               </p>
             </div>
           )}

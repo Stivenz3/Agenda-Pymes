@@ -129,6 +129,10 @@ export default function RegisterPage() {
                       onBlur={handleBlur}
                       onChange={handleChange}
                       autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="off"
+                      spellCheck="false"
+                      defaultValue=""
                     />
                     <ValidationError error={errors.name} />
                     <ValidationStatus isValid={isFieldValid('name')} isInvalid={isFieldInvalid('name')} />
@@ -142,6 +146,10 @@ export default function RegisterPage() {
                       onBlur={handleBlur}
                       onChange={handleChange}
                       autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="off"
+                      spellCheck="false"
+                      defaultValue=""
                     />
                     <ValidationError error={errors.phone} />
                     <ValidationStatus isValid={isFieldValid('phone')} isInvalid={isFieldInvalid('phone')} />
@@ -157,6 +165,10 @@ export default function RegisterPage() {
                       onBlur={handleBlur}
                       onChange={handleChange}
                       autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="off"
+                      spellCheck="false"
+                      defaultValue=""
                     />
                     <ValidationError error={errors.email} />
                     <ValidationStatus isValid={isFieldValid('email')} isInvalid={isFieldInvalid('email')} />
@@ -172,6 +184,10 @@ export default function RegisterPage() {
                       onBlur={handleBlur}
                       onChange={handleChange}
                       autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="off"
+                      spellCheck="false"
+                      defaultValue=""
                     />
                     <ValidationError error={errors.password} />
                     <ValidationStatus isValid={isFieldValid('password')} isInvalid={isFieldInvalid('password')} />
