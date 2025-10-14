@@ -26,7 +26,7 @@ export default function DemoSection() {
 
         <Card className="overflow-hidden">
           <CardContent className="p-0">
-            <div className="relative aspect-video bg-black">
+            <div className="relative aspect-video bg-black max-h-[60vh] md:max-h-[50vh]">
               <video
                 ref={videoRef}
                 className="w-full h-full object-cover"
