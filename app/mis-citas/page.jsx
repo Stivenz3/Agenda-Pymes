@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { Calendar, Clock, MapPin, User, X, MessageSquare } from "lucide-react"
 import Navbar from "@/components/landing/navbar"
 import Footer from "@/components/landing/footer"
+import Squares from "@/components/squares"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
@@ -202,28 +203,37 @@ export default function MisCitasPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <Navbar />
-        <main className="pt-20 px-4 max-w-4xl mx-auto flex-1 pb-20">
-          <div className="text-center py-12">
-            <h1 className="text-2xl font-bold mb-4">Acceso requerido</h1>
-            <p className="text-muted-foreground mb-6">
-              Necesitas iniciar sesión para ver tus citas.
-            </p>
-            <Button asChild>
-              <a href="/login">Iniciar sesión</a>
-            </Button>
-          </div>
-        </main>
-        <Footer />
+      <div className="relative min-h-screen flex flex-col">
+        <div className="fixed inset-0 z-0">
+          <Squares direction="diagonal" speed={0.3} squareSize={56} borderColor="rgba(112,74,240,0.06)" hoverFillColor="rgba(112,74,240,0.03)" />
+        </div>
+        <div className="relative z-10 flex flex-col min-h-screen">
+          <Navbar />
+          <main className="pt-20 px-4 max-w-4xl mx-auto flex-1 pb-20">
+            <div className="text-center py-12">
+              <h1 className="text-2xl font-bold mb-4">Acceso requerido</h1>
+              <p className="text-muted-foreground mb-6">
+                Necesitas iniciar sesión para ver tus citas.
+              </p>
+              <Button asChild>
+                <a href="/login">Iniciar sesión</a>
+              </Button>
+            </div>
+          </main>
+          <Footer />
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <main className="pt-20 px-4 max-w-4xl mx-auto flex-1 pb-20">
+    <div className="relative min-h-screen flex flex-col">
+      <div className="fixed inset-0 z-0">
+        <Squares direction="diagonal" speed={0.3} squareSize={56} borderColor="rgba(112,74,240,0.06)" hoverFillColor="rgba(112,74,240,0.03)" />
+      </div>
+      <div className="relative z-10 flex flex-col min-h-screen">
+        <Navbar />
+        <main className="pt-20 px-4 max-w-4xl mx-auto flex-1 pb-20">
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Mis Citas</h1>
           <p className="text-muted-foreground">
@@ -386,6 +396,7 @@ export default function MisCitasPage() {
         )}
       </main>
       <Footer />
+      </div>
     </div>
   )
 }
