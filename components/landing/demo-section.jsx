@@ -24,7 +24,36 @@ export default function DemoSection() {
           En menos de 2 minutos, descubre lo fácil que es gestionar tus reservas
         </p>
 
-        <Card className="overflow-hidden">
+        <div className="grid lg:grid-cols-2 gap-8 items-center">
+          {/* Lista de funcionalidades */}
+          <div className="space-y-4">
+            <h3 className="text-2xl font-semibold mb-6">Lo que verás en el demo:</h3>
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="w-2 h-2 bg-primary rounded-full"></div>
+                <span className="text-lg">Crear un negocio</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-2 h-2 bg-primary rounded-full"></div>
+                <span className="text-lg">Configurar servicios</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-2 h-2 bg-primary rounded-full"></div>
+                <span className="text-lg">Hacer una reserva como cliente</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-2 h-2 bg-primary rounded-full"></div>
+                <span className="text-lg">Gestionar citas desde el dashboard</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-2 h-2 bg-primary rounded-full"></div>
+                <span className="text-lg">Mostrar métricas y calendario</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Video */}
+          <Card className="overflow-hidden">
           <CardContent className="p-0">
             <div className="relative aspect-video bg-black max-h-[60vh] md:max-h-[50vh]">
               <video
@@ -66,7 +95,8 @@ export default function DemoSection() {
               </div>
             </div>
           </CardContent>
-        </Card>
+          </Card>
+        </div>
       </div>
     </section>
   )
