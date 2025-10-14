@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
+import Link from "next/link"
 import { useAuth } from "@/lib/auth-provider"
 import { db } from "@/lib/db"
 import { collection, query, where, getDocs, limit, doc, getDoc } from "firebase/firestore"
