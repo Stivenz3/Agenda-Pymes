@@ -21,10 +21,6 @@ export default function HeroSection() {
             className="w-20 h-20"
           />
         </div>
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-8">
-          <Zap className="w-4 h-4 text-primary" />
-          <span className="text-sm font-medium text-foreground">Sistema de reservas inteligente</span>
-        </div>
 
         <h1 className="text-5xl md:text-7xl font-bold mb-6 text-balance">
           Organiza tus citas, <span className="text-primary">olvida los olvidos</span>
@@ -50,7 +46,7 @@ export default function HeroSection() {
         <div className="mt-16 flex flex-wrap justify-center gap-8 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <Bell className="w-4 h-4 text-primary" />
-            <span>Recordatorios automáticos</span>
+            <span>Recordatorios automáticos(BETA)</span>
           </div>
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-primary" />

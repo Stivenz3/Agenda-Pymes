@@ -9,26 +9,26 @@ const faqs = [
   {
     question: "¿Cómo funcionan los recordatorios automáticos?",
     answer:
-      "Puedes configurar recordatorios por WhatsApp o SMS que se envían automáticamente 24 horas o 1 hora antes de cada cita. Tú eliges el mensaje y el horario.",
-  },
-  {
-    question: "¿Puedo cancelar en cualquier momento?",
-    answer:
-      "Sí, no hay contratos ni permanencia. Puedes cancelar tu suscripción cuando quieras desde tu panel de control.",
+      "La funcion esta en fase BETA pero si podras realizar recordatorios por WhatsApp o SMS que se envían automáticamente 24 horas o 1 hora antes de cada cita. Tú eliges el mensaje y el horario.",
   },
   {
     question: "¿Mis clientes necesitan crear una cuenta?",
-    answer: "No, tus clientes pueden agendar citas directamente desde tu enlace público sin necesidad de registrarse.",
+    answer: "Si, deben crear una cuenta para poder agendar citas directamente desde tu enlace público o tu PIN. No se requiere confirmar el email.",
   },
   {
     question: "¿Qué métodos de pago aceptan?",
     answer:
-      "Aceptamos tarjetas de crédito y débito a través de Stripe. Para el plan Premium también ofrecemos facturación mensual.",
+      "Aceptamos tarjetas de crédito y débito a través de Epayco. Para el plan Acceso total solo se acepta pago único.",
   },
   {
     question: "¿Ofrecen soporte en español?",
     answer: "Sí, todo nuestro soporte está en español y estamos disponibles por email, chat y teléfono según tu plan.",
   },
+  {
+    question: "¿Qué es un PIN?",
+    answer: "Un PIN es un código de acceso que se genera para cada negocio. Es necesario para agendar citas desde el enlace público o el formulario de agendamiento.",
+  },
+  
 ]
 
 export default function FAQSection() {

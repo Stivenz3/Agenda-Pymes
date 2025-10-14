@@ -13,10 +13,11 @@ const plan = {
   features: [
     "Reservas ilimitadas",
     "Recordatorios automáticos (WhatsApp/SMS) (BETA)",
-    "Gestión de clientes",
-    "Calendario avanzado",
+    "Gestión de citas",
+    "Creacion ilimitada de negocios",
+    "Calendario avanzado con citas",
     "Métricas y reportes",
-    "Pagos online (Epayco)",
+    "Sistema completo en tiempo real",
   ],
 }
 
