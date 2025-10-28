@@ -39,16 +39,23 @@ function renderEmail({ title, lines, cta }) {
     ? `<p style='margin-top:16px'><a href='${cta.href}' style='background:${brand.primary};color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none'>${cta.label}</a></p>`
     : ""
   return `
-  <div style='font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0b0b0c;padding:24px'>
-    <div style='max-width:560px;margin:0 auto;background:#111114;border:1px solid #222229;border-radius:12px;padding:24px;color:#e5e7eb'>
-      <div style='display:flex;gap:12px;align-items:center;margin-bottom:8px'>
-        <img src='${appUrl}/agenda-pymes-logo.png' width='28' height='28' alt='Agenda-T'/>
-        <strong style='font-size:18px'>Agenda‑T</strong>
+  <div style='font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f8f9fa;padding:24px'>
+    <div style='max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e9ecef;border-radius:12px;padding:24px;color:#212529'>
+      <div style='display:flex;gap:12px;align-items:center;margin-bottom:16px'>
+        <img src='${appUrl}/agenda-pymes-logo.png' width='32' height='32' alt='Agenda-T'/>
+        <strong style='font-size:20px;color:#212529'>Agenda‑T</strong>
       </div>
-      <h1 style='font-size:20px;margin:12px 0;color:#fff'>${title}</h1>
+      <h1 style='font-size:24px;margin:16px 0;color:#212529'>${title}</h1>
       ${content}
       ${ctaBtn}
-      <p style='margin-top:24px;color:#9ca3af;font-size:12px'>Este es un mensaje automático. No respondas a este correo.</p>
+      <hr style='margin:24px 0;border:none;border-top:1px solid #e9ecef'>
+      <p style='margin-top:16px;color:#6c757d;font-size:14px'>
+        Este es un mensaje automático del sistema Agenda-T.<br>
+        Si no solicitaste esta notificación, puedes ignorar este correo.
+      </p>
+      <p style='color:#6c757d;font-size:12px;margin-top:8px'>
+        Agenda-T - Sistema de gestión de citas para pequeñas empresas
+      </p>
     </div>
   </div>`
 }
