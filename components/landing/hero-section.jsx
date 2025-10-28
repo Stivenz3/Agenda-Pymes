@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button"
 import { Calendar, Zap, Bell } from "lucide-react"
 import Link from "next/link"
-import Image from "next/image"
+import RotatingText from "@/components/ui/rotating-text"
 import { useAuth } from "@/lib/auth-provider"
 
 export default function HeroSection() {
@@ -12,14 +12,25 @@ export default function HeroSection() {
   return (
     <section className="relative min-h-screen flex items-center justify-center px-4 py-20">
       <div className="max-w-6xl mx-auto text-center z-10">
-        <div className="flex justify-center mb-8">
-          <Image 
-            src="/agenda-pymes-logo.png" 
-            alt="agendat Logo" 
-            width={80} 
-            height={80}
-            className="w-20 h-20"
-          />
+        <div className="flex justify-center items-center mb-8 gap-2">
+          <span className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground">
+            Agenda-T
+          </span>
+          <span className="inline-flex items-center rounded-lg bg-primary text-primary-foreground px-2 sm:px-2 md:px-3 py-0.5 sm:py-1 md:py-2">
+            <RotatingText
+              texts={['Citas', 'Reservas', 'Recordatorios', 'Automatiza', 'Crece', 'Fácil', 'Sin Complicaciones']}
+              mainClassName="justify-center"
+              staggerFrom={"last"}
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "-120%" }}
+              staggerDuration={0.025}
+              splitLevelClassName="overflow-hidden pb-0.5 sm:pb-1 md:pb-1"
+              transition={{ type: "spring", damping: 30, stiffness: 400 }}
+              rotationInterval={2000}
+              className="text-2xl sm:text-3xl md:text-4xl font-bold"
+            />
+          </span>
         </div>
 
         <h1 className="text-5xl md:text-7xl font-bold mb-6 text-balance">

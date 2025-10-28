@@ -19,7 +19,7 @@ export default function CTASection() {
           <Button asChild size="lg" variant="secondary" className="text-lg px-8 py-6">
             <Link href={user ? "/dashboard" : "/registro"}>
               <Calendar className="w-5 h-5 mr-2" />
-              {user ? "Ir al Dashboard" : "Probar gratis 14 días"}
+              {user ? "Ir al Dashboard" : "Ir al Registro"}
             </Link>
           </Button>
         </div>

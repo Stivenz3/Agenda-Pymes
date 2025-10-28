@@ -1,4 +1,4 @@
-import { sendEmail, isGmailConfigured } from "../../../lib/mailer"
+import { sendEmail, isSMTPConfigured } from "../../../lib/mailer"
 
 export async function POST(request) {
   try {
@@ -14,8 +14,8 @@ export async function POST(request) {
     if (!to || !subject || !html) {
       return new Response(JSON.stringify({ ok: false, error: "Missing required fields" }), { status: 400 })
     }
-    if (!isGmailConfigured()) {
-      return new Response(JSON.stringify({ ok: false, error: "Gmail API not configured" }), { status: 500 })
+    if (!isSMTPConfigured()) {
+      return new Response(JSON.stringify({ ok: false, error: "SMTP not configured" }), { status: 500 })
     }
     const id = await sendEmail({ to, subject, html, from })
     return new Response(JSON.stringify({ ok: true, id }), { status: 200 })
