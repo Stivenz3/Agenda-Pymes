@@ -67,6 +67,11 @@ export default function Navbar() {
                 Mis Citas
               </Link>
             )}
+            {user && (
+              <Link href="/mis-negocios" className="text-sm font-medium hover:text-primary transition-colors">
+                Mis negocios
+              </Link>
+            )}
             <Link href="/contacto" className="text-sm font-medium hover:text-primary transition-colors">
               Contacto
             </Link>
@@ -119,6 +124,10 @@ export default function Navbar() {
                   <Link href="/mis-citas" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent">
                     <Calendar className="w-4 h-4" />
                     Mis Citas
+                  </Link>
+                  <Link href="/mis-negocios" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent">
+                    <Building2 className="w-4 h-4" />
+                    Mis negocios guardados
                   </Link>
                   <div className="border-t my-1"></div>
                   <div className="p-2.5 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">Mi negocio</div>
@@ -220,6 +229,16 @@ export default function Navbar() {
                 >
                   <Calendar className="w-5 h-5" />
                   <span className="font-medium">Mis Citas</span>
+                </Link>
+              )}
+              {user && (
+                <Link 
+                  href="/mis-negocios" 
+                  className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-foreground"
+                  onClick={closeMobileMenu}
+                >
+                  <Building2 className="w-5 h-5" />
+                  <span className="font-medium">Mis negocios guardados</span>
                 </Link>
               )}
               <div className="pt-2 px-4 py-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">Mi negocio</div>

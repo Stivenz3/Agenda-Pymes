@@ -1,0 +1,38 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Usuarios: solo el propio usuario puede leer y escribir su documento
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // Negocios guardados (subcolección): solo el usuario dueño de la ruta
+      match /savedBusinesses/{businessId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // Negocios: lectura para buscar por PIN; escritura solo del dueño
+    match /businesses/{businessId} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null &&
+        resource.data.ownerUid == request.auth.uid;
+    }
+
+    // Citas: crear si estás logueado; leer/actualizar/eliminar si eres el dueño del negocio o el cliente de la cita
+    match /appointments/{appointmentId} {
+      allow create: if request.auth != null;
+      allow read, update, delete: if request.auth != null && (
+        resource.data.client?.uid == request.auth.uid ||
+        get(/databases/$(database)/documents/businesses/$(resource.data.businessId)).data.ownerUid == request.auth.uid
+      );
+    }
+
+    // Recordatorios (si los usas)
+    match /reminders/{reminderId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

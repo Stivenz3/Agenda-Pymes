@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import Link from "next/link"
+import { jsPDF } from "jspdf"
 import { 
   BarChart3, 
   TrendingUp, 
@@ -235,33 +236,93 @@ export default function AnalyticsPage() {
 
   const serviceData = getServiceData()
 
-  // Función para exportar datos
+  // Función para exportar datos en PDF
   const exportData = () => {
-    const csvContent = [
-      ['Fecha', 'Cliente', 'Negocio', 'Servicio', 'Estado', 'Ingresos'],
-      ...filteredAppointments.map(apt => {
-        const business = businesses.find(b => b.id === apt.businessId)
-        const service = business?.services?.find(s => s.id === apt.serviceId)
-        const revenue = apt.status === 'completed' ? (service?.price || 0) : 0
-        
-        return [
-          new Date(apt.startsAt).toLocaleDateString('es-ES'),
-          apt.client?.name || '',
-          apt.businessName || '',
-          service?.name || '',
-          apt.status,
-          revenue
-        ]
-      })
-    ].map(row => row.join(',')).join('\n')
-    
-    const blob = new Blob([csvContent], { type: 'text/csv' })
-    const url = window.URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `reporte-agenda-${new Date().toISOString().split('T')[0]}.csv`
-    a.click()
-    window.URL.revokeObjectURL(url)
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" })
+    const pageW = doc.internal.pageSize.getWidth()
+    const margin = 18
+    let y = 20
+
+    const addTitle = (text, size = 16) => {
+      doc.setFontSize(size)
+      doc.setFont("helvetica", "bold")
+      doc.text(text, margin, y)
+      y += size * 0.6 + 4
+    }
+    const addText = (text, indent = 0) => {
+      doc.setFontSize(10)
+      doc.setFont("helvetica", "normal")
+      doc.text(text, margin + indent, y)
+      y += 6
+    }
+    const addLine = () => {
+      y += 4
+      doc.setDrawColor(200, 200, 200)
+      doc.line(margin, y, pageW - margin, y)
+      y += 8
+    }
+    const checkPage = (need = 15) => {
+      if (y + need > doc.internal.pageSize.getHeight() - 20) {
+        doc.addPage()
+        y = 20
+      }
+    }
+
+    addTitle("Reporte de Métricas – Agenda-T", 18)
+    addText(`Generado: ${new Date().toLocaleDateString("es-ES", { dateStyle: "long" })}`)
+    addText(`Período: últimos ${selectedPeriod} días · Negocio: ${selectedBusiness === "all" ? "Todos" : businesses.find(b => b.id === selectedBusiness)?.name || selectedBusiness}`)
+    addLine()
+
+    addTitle("Resumen general", 12)
+    addText(`Total citas: ${metrics.totalAppointments}`)
+    addText(`Completadas: ${metrics.completedAppointments} · Tasa: ${metrics.completionRate.toFixed(1)}%`)
+    addText(`Clientes únicos: ${metrics.uniqueClients}`)
+    addText(`Ingresos totales: $${metrics.totalRevenue.toLocaleString()}`)
+    addText(`Canceladas: ${metrics.cancelledAppointments} · Tasa cancelación: ${metrics.cancellationRate.toFixed(1)}%`)
+    addLine()
+
+    addTitle("Actividad por día", 12)
+    dailyData.slice(-14).forEach((day) => {
+      checkPage(8)
+      addText(`${day.date} — ${day.appointments} citas · $${day.revenue.toLocaleString()} ingresos`)
+    })
+    addLine()
+
+    addTitle("Servicios más solicitados", 12)
+    serviceData.slice(0, 8).forEach((s) => {
+      checkPage(8)
+      addText(`${s.name}: ${s.count} citas · $${s.revenue.toLocaleString()}`)
+    })
+    addLine()
+
+    addTitle("Detalle de citas", 12)
+    const colW = (pageW - 2 * margin) / 6
+    const headers = ["Fecha", "Cliente", "Negocio", "Servicio", "Estado", "$"]
+    doc.setFont("helvetica", "bold")
+    doc.setFontSize(8)
+    headers.forEach((h, i) => doc.text(h, margin + i * colW, y))
+    y += 7
+    doc.setFont("helvetica", "normal")
+
+    filteredAppointments.forEach((apt) => {
+      checkPage(10)
+      const business = businesses.find(b => b.id === apt.businessId)
+      const service = business?.services?.find(s => s.id === apt.serviceId)
+      const revenue = apt.status === "completed" ? (service?.price || 0) : 0
+      const row = [
+        new Date(apt.startsAt).toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit" }),
+        (apt.client?.name || "").slice(0, 12),
+        (apt.businessName || "").slice(0, 12),
+        (service?.name || "").slice(0, 12),
+        apt.status.slice(0, 6),
+        String(revenue)
+      ]
+      doc.setFontSize(7)
+      row.forEach((cell, i) => doc.text(String(cell), margin + i * colW, y))
+      y += 5
+    })
+
+    doc.save(`reporte-agenda-${new Date().toISOString().split("T")[0]}.pdf`)
   }
 
   if (authLoading) {
@@ -320,9 +381,11 @@ export default function AnalyticsPage() {
             <div className="flex gap-2">
               <Button variant="outline" onClick={exportData}>
                 <Download className="w-4 h-4 mr-2" />
-                Exportar CSV
+                Exportar PDF
               </Button>
-              <Link href="/dashboard" className="text-sm text-primary underline">Volver al panel</Link>
+              <Button variant="outline" size="sm" asChild>
+              <Link href="/dashboard">Volver al panel</Link>
+            </Button>
             </div>
           </div>
 

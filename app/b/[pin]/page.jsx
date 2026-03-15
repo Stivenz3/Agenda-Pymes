@@ -4,7 +4,7 @@ import Squares from "@/components/squares"
 import Navbar from "@/components/landing/navbar"
 import Footer from "@/components/landing/footer"
 import { db } from "@/lib/db"
-import { collection, addDoc, getDocs, limit, query, where, serverTimestamp, getDoc, doc } from "firebase/firestore"
+import { collection, addDoc, getDocs, limit, query, where, serverTimestamp, getDoc, doc, setDoc } from "firebase/firestore"
 import { useEffect, useMemo, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -304,6 +304,22 @@ export default function BusinessBookingPage() {
       }
 
       showBookingSuccess(business.name)
+
+      // Guardar negocio en "Mis negocios" del usuario para no volver a pedir el PIN
+      if (user?.uid && business?.id && business?.code) {
+        try {
+          const savedRef = doc(db, "users", user.uid, "savedBusinesses", business.id)
+          await setDoc(savedRef, {
+            businessId: business.id,
+            businessName: business.name || "Negocio",
+            code: business.code,
+            address: business.address || "",
+            savedAt: serverTimestamp(),
+          }, { merge: true })
+        } catch (e) {
+          console.error("Error saving business to user list:", e)
+        }
+      }
       
       // Redirigir a Mis Citas después de crear la reserva
       setTimeout(() => {

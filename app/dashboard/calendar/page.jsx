@@ -247,7 +247,9 @@ export default function CalendarPage() {
         <main className="pt-20 px-4 max-w-7xl mx-auto flex-1 pb-20">
           <div className="flex items-center justify-between mb-6">
             <h1 className="text-3xl font-bold">Calendario Avanzado</h1>
-            <Link href="/dashboard" className="text-sm text-primary underline">Volver al panel</Link>
+            <Button variant="outline" size="sm" asChild>
+            <Link href="/dashboard">Volver al panel</Link>
+          </Button>
           </div>
 
           {/* Controles */}

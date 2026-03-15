@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { useAuth } from "@/lib/auth-provider"
 import { db } from "@/lib/db"
-import { collection, query, where, getDocs, limit } from "firebase/firestore"
+import { collection, query, where, getDocs, limit, onSnapshot } from "firebase/firestore"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -24,11 +24,24 @@ export default function ReservarPage() {
   const [error, setError] = useState("")
   const [step, setStep] = useState("search") // "search" | "booking"
   const [hasBusinesses, setHasBusinesses] = useState(false)
+  const [savedBusinesses, setSavedBusinesses] = useState([])
 
   useEffect(() => {
     if (!user) return
     const q = query(collection(db, "businesses"), where("ownerUid", "==", user.uid), limit(1))
     getDocs(q).then((snap) => setHasBusinesses(!snap.empty))
+  }, [user])
+
+  useEffect(() => {
+    if (!user) {
+      setSavedBusinesses([])
+      return
+    }
+    const ref = collection(db, "users", user.uid, "savedBusinesses")
+    const unsub = onSnapshot(ref, (snap) => {
+      setSavedBusinesses(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+    })
+    return () => unsub()
   }, [user])
 
   // Cargar PIN desde URL si existe
@@ -128,6 +141,36 @@ export default function ReservarPage() {
                 <strong>Tip:</strong> También puedes usar el link directo que te compartió el negocio
               </p>
             </div>
+
+          {user && savedBusinesses.length > 0 && (
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle className="text-lg">Tus negocios guardados</CardTitle>
+                <p className="text-sm text-muted-foreground font-normal">
+                  Elige un negocio para reservar sin escribir el PIN
+                </p>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2">
+                  {savedBusinesses.map((b) => (
+                    <li key={b.id}>
+                      <Button variant="outline" className="w-full justify-start h-auto py-3" asChild>
+                        <Link href={`/b/${b.code}`}>
+                          <span className="font-medium">{b.businessName}</span>
+                          {b.address && (
+                            <span className="text-muted-foreground font-normal text-sm ml-2 truncate"> · {b.address}</span>
+                          )}
+                        </Link>
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-xs text-muted-foreground mt-3">
+                  <Link href="/mis-negocios" className="underline hover:text-primary">Ver todos y gestionar</Link>
+                </p>
+              </CardContent>
+            </Card>
+          )}
 
           <Card>
             <CardHeader>

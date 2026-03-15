@@ -154,7 +154,9 @@ export default function BusinessesPage() {
         <main className="pt-20 px-4 max-w-5xl mx-auto flex-1 pb-20">
           <div className="flex items-center justify-between mb-6">
             <h1 className="text-3xl font-bold">Mis negocios</h1>
-            <Link href="/dashboard" className="text-sm text-primary underline">Volver al panel</Link>
+            <Button variant="outline" size="sm" asChild>
+            <Link href="/dashboard">Volver al panel</Link>
+          </Button>
           </div>
 
           {/* Información sobre PINs */}
@@ -285,13 +287,13 @@ export default function BusinessesPage() {
                           onClick={() => setEditingServices(b)} 
                           className="flex-1 px-4 py-2 text-sm bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/80 transition-colors"
                         >
-                          ⚙️ Servicios
+                          Servicios
                         </button>
                         <Link 
                           href={`/b/${b.code}`} 
                           className="flex-1 px-4 py-2 text-sm bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-center"
                         >
-                          👁️ Ver público
+                          Ver público
                         </Link>
                       </div>
 

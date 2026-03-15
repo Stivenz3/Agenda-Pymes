@@ -27,6 +27,7 @@ export default function AppointmentsPage() {
   const [services, setServices] = useState([])
   const [timeOptions, setTimeOptions] = useState([])
   const [userData, setUserData] = useState(null)
+  const [sortOrder, setSortOrder] = useState("recent") // "recent" = más recientes primero, "upcoming" = próximas por fecha
 
   useEffect(() => {
     const loadUserData = async () => {
@@ -155,8 +156,13 @@ export default function AppointmentsPage() {
         allAppointments.push(appointment)
       })
       
-      // Ordenar por fecha de inicio
-      allAppointments.sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt))
+      // Ordenar por defecto: más recientes primero (por creación)
+      const byCreated = (x, y) => {
+        const tx = x.createdAt?.toDate ? x.createdAt.toDate().getTime() : new Date(x.createdAt || 0).getTime()
+        const ty = y.createdAt?.toDate ? y.createdAt.toDate().getTime() : new Date(y.createdAt || 0).getTime()
+        return ty - tx
+      }
+      allAppointments.sort(byCreated)
       setItems(allAppointments)
       setLoading(false)
     })
@@ -480,7 +486,9 @@ export default function AppointmentsPage() {
         <main className="pt-20 px-4 max-w-5xl mx-auto pb-20">
           <div className="flex items-center justify-between mb-6">
             <h1 className="text-3xl font-bold">Administrar Citas</h1>
-            <Link href="/dashboard" className="text-sm text-primary underline">Volver al panel</Link>
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/dashboard">Volver al panel</Link>
+            </Button>
           </div>
 
           <Card className="mb-8">
@@ -570,16 +578,35 @@ export default function AppointmentsPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Listado</CardTitle>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <CardTitle>Listado</CardTitle>
+                <Select value={sortOrder} onValueChange={setSortOrder}>
+                  <SelectTrigger className="w-[240px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="recent">Más recientes primero</SelectItem>
+                    <SelectItem value="upcoming">Próximas por fecha de cita</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </CardHeader>
             <CardContent>
               {loading ? (
                 <p className="text-muted-foreground">Cargando...</p>
-              ) : items.length === 0 ? (
-                <p className="text-muted-foreground">No hay citas.</p>
-              ) : (
-                <ul className="divide-y">
-                  {items.map((a) => {
+              ) : (() => {
+                const sorted = sortOrder === "upcoming"
+                  ? [...items].sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt))
+                  : [...items].sort((a, b) => {
+                      const ta = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : new Date(a.createdAt || 0).getTime()
+                      const tb = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : new Date(b.createdAt || 0).getTime()
+                      return tb - ta
+                    })
+                return sorted.length === 0 ? (
+                  <p className="text-muted-foreground">No hay citas.</p>
+                ) : (
+                  <ul className="divide-y">
+                    {sorted.map((a) => {
                     const isPast = new Date(a.endsAt) < new Date()
                     const statusColor = {
                       pending: 'text-yellow-600',
@@ -696,8 +723,9 @@ export default function AppointmentsPage() {
                       </li>
                     )
                   })}
-                </ul>
-              )}
+                  </ul>
+                )
+              })()}
             </CardContent>
           </Card>
         </main>
