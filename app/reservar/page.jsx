@@ -221,7 +221,7 @@ export default function ReservarPage() {
                     <div className="flex-1">
                       <h4 className="font-semibold text-foreground mb-1">Acceso requerido</h4>
                       <p className="text-sm text-muted-foreground mb-3">
-                        Necesitas una cuenta para hacer reservas. Es gratis y solo toma 40 segundos.
+                        Necesitas una cuenta para hacer reservas. Es gratis y solo toma 30 segundos.
                       </p>
                       <div className="flex gap-2">
                         <Button size="sm" onClick={() => window.location.href = "/registro"}>

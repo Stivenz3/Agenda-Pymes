@@ -72,9 +72,6 @@ export default function Navbar() {
                 Favoritos
               </Link>
             )}
-            <Link href="/contacto" className="text-sm font-medium hover:text-primary transition-colors">
-              Contacto
-            </Link>
             {user && (
               <Link href="/dashboard" className="text-sm font-medium hover:text-primary transition-colors">
                 Dashboard
@@ -263,15 +260,6 @@ export default function Navbar() {
                 </>
               )}
             </div>
-            
-            <Link 
-              href="/contacto" 
-              className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-foreground mt-2"
-              onClick={closeMobileMenu}
-            >
-              <Calendar className="w-5 h-5" />
-              <span className="font-medium">Contacto</span>
-            </Link>
 
             {/* Auth buttons */}
             {!user && (
