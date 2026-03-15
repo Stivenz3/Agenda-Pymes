@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import Link from "next/link"
 import { auth, googleProvider } from "@/lib/firebase"
-import { createUserWithEmailAndPassword, signInWithPopup, sendEmailVerification } from "firebase/auth"
+import { createUserWithEmailAndPassword, signInWithPopup } from "firebase/auth"
 import { db } from "@/lib/db"
 import { doc, setDoc, serverTimestamp } from "firebase/firestore"
 import { useDialog } from "@/components/dialog-provider"
@@ -16,7 +16,7 @@ import { useFormValidation, ValidationError, ValidationStatus } from "@/componen
 import { useState } from "react"
 
 export default function RegisterPage() {
-  const { showEmailVerification, showSuccess, showError } = useDialog()
+  const { showSuccess, showError } = useDialog()
   const { errors, handleBlur, handleChange, hasErrors, isFieldValid, isFieldInvalid, setErrors } = useFormValidation()
   const [isSubmitting, setIsSubmitting] = useState(false)
   
@@ -49,10 +49,7 @@ export default function RegisterPage() {
       }
       
       const cred = await createUserWithEmailAndPassword(auth, email, password)
-      
-      // Enviar verificación de email
-      await sendEmailVerification(cred.user)
-      
+
       await setDoc(doc(db, "users", cred.user.uid), {
         role: "client",
         businesses: [],
@@ -60,15 +57,13 @@ export default function RegisterPage() {
         name: name,
         phone: phone,
         email: email,
-        emailVerified: false,
         createdAt: serverTimestamp(),
       })
-      
-      // Mostrar mensaje de verificación
-      showEmailVerification(email)
+
+      showSuccess("Cuenta creada. Redirigiendo...")
       setTimeout(() => {
-        window.location.href = "/login"
-      }, 2000)
+        window.location.href = "/empezar"
+      }, 1200)
     } catch (error) {
       console.error("Error creating account:", error)
       if (error.code === 'auth/email-already-in-use') {
@@ -99,7 +94,7 @@ export default function RegisterPage() {
     }, { merge: true })
     showSuccess("Cuenta creada con Google exitosamente")
     setTimeout(() => {
-      window.location.href = "/dashboard"
+      window.location.href = "/empezar"
     }, 1500)
   }
 

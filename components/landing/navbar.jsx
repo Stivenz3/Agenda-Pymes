@@ -3,40 +3,18 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { Calendar, Moon, Sun, LogOut, Settings, User, Menu, X } from "lucide-react"
+import { Calendar, Moon, Sun, LogOut, User, Menu, X, Building2 } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useAuth } from "@/lib/auth-provider"
 import { useState, useRef, useEffect } from "react"
-import { db } from "@/lib/db"
-import { doc, getDoc } from "firebase/firestore"
 
 export default function Navbar() {
   const { theme, setTheme } = useTheme()
   const { user, signOut } = useAuth()
   const [open, setOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [userData, setUserData] = useState(null)
   const menuRef = useRef(null)
   const mobileMenuRef = useRef(null)
-
-  // Cargar datos del usuario para mostrar roles
-  useEffect(() => {
-    const loadUserData = async () => {
-      if (!user) {
-        setUserData(null)
-        return
-      }
-      try {
-        const userDoc = await getDoc(doc(db, "users", user.uid))
-        if (userDoc.exists()) {
-          setUserData(userDoc.data())
-        }
-      } catch (error) {
-        console.error("Error loading user data:", error)
-      }
-    }
-    loadUserData()
-  }, [user])
 
   useEffect(() => {
     const onClick = (e) => {
@@ -89,9 +67,6 @@ export default function Navbar() {
                 Mis Citas
               </Link>
             )}
-            <Link href="/precios" className="text-sm font-medium hover:text-primary transition-colors">
-              Precios
-            </Link>
             <Link href="/contacto" className="text-sm font-medium hover:text-primary transition-colors">
               Contacto
             </Link>
@@ -133,46 +108,29 @@ export default function Navbar() {
               </button>
               {open && (
                 <div className="absolute right-0 mt-2 w-64 rounded-md border bg-card shadow-md overflow-hidden">
-                  <div className="p-3 text-xs text-muted-foreground">
-                    {userData?.paid ? "Cuenta Premium" : "Cuenta Cliente"}
-                  </div>
-                  
-                  {/* Opciones para clientes */}
+                  <Link href="/empezar" className="flex items-center gap-2 px-3 py-2.5 text-sm hover:bg-accent font-medium border-b">
+                    ¿Qué quieres hacer?
+                  </Link>
+                  <div className="p-2.5 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">Como cliente</div>
                   <Link href="/reservar" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent">
                     <Calendar className="w-4 h-4" />
                     Reservar Cita
                   </Link>
-                    <Link href="/mis-citas" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent">
-                      <Calendar className="w-4 h-4" />
-                      Mis Citas
-                    </Link>
-                  
-                  {/* Opciones para dueños de negocio */}
-                  {userData?.paid && (
-                    <>
-                      <div className="border-t my-1"></div>
-                      <div className="p-3 text-xs text-muted-foreground">Administración</div>
-                      <Link href="/dashboard" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent">
-                        <Calendar className="w-4 h-4" />
-                        Mis Negocios
-                      </Link>
-                      <Link href="/dashboard/appointments" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent">
-                        <Calendar className="w-4 h-4" />
-                          Administrar Citas
-                      </Link>
-                    </>
-                  )}
-                  
-                  {/* Opciones generales */}
+                  <Link href="/mis-citas" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent">
+                    <Calendar className="w-4 h-4" />
+                    Mis Citas
+                  </Link>
                   <div className="border-t my-1"></div>
-                  
-                  {/* Botón para convertirse en dueño */}
-                  {!userData?.paid && (
-                    <Link href="/pago" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent text-primary">
-                      <Calendar className="w-4 h-4" />
-                      Crear Negocio ($3)
-                    </Link>
-                  )}
+                  <div className="p-2.5 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">Mi negocio</div>
+                  <Link href="/dashboard" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent">
+                    <Building2 className="w-4 h-4" />
+                    Panel / Mis Negocios
+                  </Link>
+                  <Link href="/dashboard/appointments" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent">
+                    <Building2 className="w-4 h-4" />
+                    Administrar Citas
+                  </Link>
+                  <div className="border-t my-1"></div>
                   
                   <button onClick={async () => { 
                     await signOut(); 
@@ -229,9 +187,6 @@ export default function Navbar() {
                   </div>
                   <div>
                     <p className="font-medium text-foreground">{user.email}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {userData?.paid ? "Cuenta Premium" : "Cuenta Cliente"}
-                    </p>
                   </div>
                 </div>
               </div>
@@ -239,6 +194,16 @@ export default function Navbar() {
             
             {/* Navigation Links */}
             <div className="space-y-2">
+              {user && (
+                <Link 
+                  href="/empezar" 
+                  className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-foreground font-medium"
+                  onClick={closeMobileMenu}
+                >
+                  <span>¿Qué quieres hacer?</span>
+                </Link>
+              )}
+              <div className="px-4 py-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">Como cliente</div>
               <Link 
                 href="/reservar" 
                 className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-foreground"
@@ -247,7 +212,6 @@ export default function Navbar() {
                 <Calendar className="w-5 h-5" />
                 <span className="font-medium">Reservar Cita</span>
               </Link>
-            
               {user && (
                 <Link 
                   href="/mis-citas" 
@@ -258,75 +222,37 @@ export default function Navbar() {
                   <span className="font-medium">Mis Citas</span>
                 </Link>
               )}
-              
-              <Link 
-                href="/precios" 
-                className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-foreground"
-                onClick={closeMobileMenu}
-              >
-                <Calendar className="w-5 h-5" />
-                <span className="font-medium">Precios</span>
-              </Link>
-              
-              <Link 
-                href="/contacto" 
-                className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-foreground"
-                onClick={closeMobileMenu}
-              >
-                <Calendar className="w-5 h-5" />
-                <span className="font-medium">Contacto</span>
-              </Link>
-
+              <div className="pt-2 px-4 py-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">Mi negocio</div>
               {user && (
-                <Link 
-                  href="/dashboard" 
-                  className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-foreground"
-                  onClick={closeMobileMenu}
-                >
-                  <Calendar className="w-5 h-5" />
-                  <span className="font-medium">Dashboard</span>
-                </Link>
+                <>
+                  <Link 
+                    href="/dashboard" 
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-foreground"
+                    onClick={closeMobileMenu}
+                  >
+                    <Building2 className="w-5 h-5" />
+                    <span className="font-medium">Panel / Mis Negocios</span>
+                  </Link>
+                  <Link 
+                    href="/dashboard/appointments" 
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-foreground"
+                    onClick={closeMobileMenu}
+                  >
+                    <Building2 className="w-5 h-5" />
+                    <span className="font-medium">Administrar Citas</span>
+                  </Link>
+                </>
               )}
             </div>
-
-            {/* Premium user options */}
-            {user && userData?.paid && (
-              <>
-                <div className="border-t my-4"></div>
-                <div className="px-4 py-2 text-xs text-muted-foreground font-medium">Administración</div>
-                <Link 
-                  href="/dashboard" 
-                  className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-foreground"
-                  onClick={closeMobileMenu}
-                >
-                  <Calendar className="w-5 h-5" />
-                  <span className="font-medium">Mis Negocios</span>
-                </Link>
-                <Link 
-                  href="/dashboard/appointments" 
-                  className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-foreground"
-                  onClick={closeMobileMenu}
-                >
-                  <Calendar className="w-5 h-5" />
-                  <span className="font-medium">Administrar Citas</span>
-                </Link>
-              </>
-            )}
-
-            {/* Upgrade option */}
-            {user && !userData?.paid && (
-              <>
-                <div className="border-t my-4"></div>
-                <Link 
-                  href="/pago" 
-                  className="flex items-center gap-3 px-4 py-3 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-                  onClick={closeMobileMenu}
-                >
-                  <Calendar className="w-5 h-5" />
-                  <span className="font-medium">Crear Negocio ($3)</span>
-                </Link>
-              </>
-            )}
+            
+            <Link 
+              href="/contacto" 
+              className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-foreground mt-2"
+              onClick={closeMobileMenu}
+            >
+              <Calendar className="w-5 h-5" />
+              <span className="font-medium">Contacto</span>
+            </Link>
 
             {/* Auth buttons */}
             {!user && (

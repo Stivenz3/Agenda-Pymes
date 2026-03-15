@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { useAuth } from "@/lib/auth-provider"
 import { db } from "@/lib/db"
-import { collection, query, where, getDocs, limit, doc, getDoc } from "firebase/firestore"
+import { collection, query, where, getDocs, limit } from "firebase/firestore"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -23,7 +23,13 @@ export default function ReservarPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const [step, setStep] = useState("search") // "search" | "booking"
-  const [userData, setUserData] = useState(null)
+  const [hasBusinesses, setHasBusinesses] = useState(false)
+
+  useEffect(() => {
+    if (!user) return
+    const q = query(collection(db, "businesses"), where("ownerUid", "==", user.uid), limit(1))
+    getDocs(q).then((snap) => setHasBusinesses(!snap.empty))
+  }, [user])
 
   // Cargar PIN desde URL si existe
   useEffect(() => {
@@ -34,25 +40,6 @@ export default function ReservarPage() {
       handleAutoSearch(pinFromUrl)
     }
   }, [searchParams])
-
-  // Cargar datos del usuario para verificar si ha pagado
-  useEffect(() => {
-    const loadUserData = async () => {
-      if (!user) {
-        setUserData(null)
-        return
-      }
-      try {
-        const userDoc = await getDoc(doc(db, "users", user.uid))
-        if (userDoc.exists()) {
-          setUserData(userDoc.data())
-        }
-      } catch (error) {
-        console.error("Error loading user data:", error)
-      }
-    }
-    loadUserData()
-  }, [user])
 
   const handleAutoSearch = async (pin) => {
     setLoading(true)
@@ -138,7 +125,7 @@ export default function ReservarPage() {
               <h1 className="text-3xl font-bold mb-2">Reservar Cita</h1>
               <p className="text-muted-foreground">Ingresa el PIN de 4 dígitos que te dio tu negocio</p>
               <p className="text-sm text-muted-foreground mt-2">
-                💡 <strong>Tip:</strong> También puedes usar el link directo que te compartió el negocio
+                <strong>Tip:</strong> También puedes usar el link directo que te compartió el negocio
               </p>
             </div>
 
@@ -187,7 +174,7 @@ export default function ReservarPage() {
               {!user && (
                 <div className="mt-4 p-4 bg-primary/5 border border-primary/20 rounded-lg">
                   <div className="flex items-start gap-3">
-                    <div className="text-2xl">🔐</div>
+                    
                     <div className="flex-1">
                       <h4 className="font-semibold text-foreground mb-1">Acceso requerido</h4>
                       <p className="text-sm text-muted-foreground mb-3">
@@ -208,25 +195,22 @@ export default function ReservarPage() {
             </CardContent>
           </Card>
 
-          {/* Solo mostrar si el usuario no ha pagado */}
-          {user && !userData?.paid && (
-            <div className="mt-6 text-center">
-              <p className="text-sm text-muted-foreground">
-                ¿Eres dueño de un negocio?{" "}
-                <Link href="/pago" className="text-primary underline">
-                  Crea tu negocio por $3
-                </Link>
-              </p>
-            </div>
-          )}
-          
-          {/* Mensaje para usuarios no autenticados */}
           {!user && (
             <div className="mt-6 text-center">
               <p className="text-sm text-muted-foreground">
                 ¿Eres dueño de un negocio?{" "}
                 <Link href="/registro" className="text-primary underline">
-                  Regístrate y crea tu negocio
+                  Regístrate y crea tu negocio gratis
+                </Link>
+              </p>
+            </div>
+          )}
+          {user && !hasBusinesses && (
+            <div className="mt-6 text-center">
+              <p className="text-sm text-muted-foreground">
+                ¿Tienes un negocio y quieres recibir reservas?{" "}
+                <Link href="/dashboard" className="text-primary underline">
+                  Crea tu negocio en el Dashboard
                 </Link>
               </p>
             </div>

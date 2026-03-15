@@ -29,11 +29,6 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/precios" className="hover:text-foreground transition-colors">
-                  Precios
-                </Link>
-              </li>
-              <li>
                 <Link href="/contacto" className="hover:text-foreground transition-colors">
                   Contacto
                 </Link>
@@ -43,7 +38,7 @@ export default function Footer() {
         </div>
 
         <div className="border-t pt-4 flex flex-col md:flex-row justify-between items-center gap-3 text-xs text-muted-foreground">
-          <p>© 2025 Agenda-T.</p>
+          <p>© 2026 Agenda-T.</p>
           <div className="flex gap-4">
             <Link href="https://github.com/Stivenz3" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
               GitHub

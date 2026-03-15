@@ -16,13 +16,8 @@ const faqs = [
     answer: "Si, deben crear una cuenta para poder agendar citas directamente desde tu enlace público o tu PIN. No se requiere confirmar el email.",
   },
   {
-    question: "¿Qué métodos de pago aceptan?",
-    answer:
-      "Aceptamos tarjetas de crédito y débito a través de Epayco. Para el plan Acceso total solo se acepta pago único.",
-  },
-  {
     question: "¿Ofrecen soporte en español?",
-    answer: "Sí, todo nuestro soporte está en español y estamos disponibles por email, chat y teléfono según tu plan.",
+    answer: "Sí, todo nuestro soporte está en español. Estamos disponibles por email y chat.",
   },
   {
     question: "¿Qué es un PIN?",

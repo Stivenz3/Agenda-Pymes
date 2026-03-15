@@ -16,7 +16,7 @@ import Link from "next/link"
 import { sendNotificationEvent } from "@/lib/notify"
 
 export default function AppointmentsPage() {
-  const { user } = useAuth()
+  const { user, loading: authLoading } = useAuth()
   const { showSuccess, showError, showConfirm, showAlert } = useDialog()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
@@ -28,7 +28,6 @@ export default function AppointmentsPage() {
   const [timeOptions, setTimeOptions] = useState([])
   const [userData, setUserData] = useState(null)
 
-  // Cargar datos del usuario para verificar si es premium
   useEffect(() => {
     const loadUserData = async () => {
       if (!user) {
@@ -424,7 +423,18 @@ export default function AppointmentsPage() {
     return () => clearInterval(interval)
   }, [items])
 
-  // Verificar acceso - solo usuarios premium pueden ver esta página
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="pt-20 px-4 max-w-4xl mx-auto flex-1 pb-20 flex items-center justify-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </main>
+        <Footer />
+      </div>
+    )
+  }
+
   if (!user) {
     return (
       <div className="min-h-screen flex flex-col">
@@ -445,7 +455,6 @@ export default function AppointmentsPage() {
     )
   }
 
-  // Mostrar loading mientras se cargan los datos del usuario
   if (loading || (user && userData === null)) {
     return (
       <div className="min-h-screen flex flex-col">
@@ -454,31 +463,6 @@ export default function AppointmentsPage() {
           <div className="text-center py-12">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
             <p className="text-muted-foreground mt-4">Cargando...</p>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    )
-  }
-
-  if (userData && !userData.paid) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <Navbar />
-        <main className="pt-20 px-4 max-w-4xl mx-auto flex-1 pb-20">
-          <div className="text-center py-12">
-            <h1 className="text-2xl font-bold mb-4">Acceso Premium requerido</h1>
-            <p className="text-muted-foreground mb-6">
-              Esta página es solo para dueños de negocios. Como cliente, puedes ver tus citas en la sección "Mis Citas".
-            </p>
-            <div className="flex gap-4 justify-center">
-              <Button asChild>
-                <a href="/mis-citas">Ver mis citas</a>
-              </Button>
-              <Button asChild variant="outline">
-                <a href="/pago">Crear negocio ($3)</a>
-              </Button>
-            </div>
           </div>
         </main>
         <Footer />
@@ -631,14 +615,14 @@ export default function AppointmentsPage() {
                             </p>
                             {a.serviceName && (
                               <p className="text-sm text-muted-foreground">
-                                🛠️ Servicio: {a.serviceName}
+                                Servicio: {a.serviceName}
                                 {a.serviceDuration && ` (${a.serviceDuration} min)`}
                                 {a.servicePrice && ` - $${a.servicePrice.toLocaleString()}`}
                               </p>
                             )}
                             {a.businessAddress && (
                               <p className="text-sm text-muted-foreground">
-                                📍 {a.businessAddress}
+                                Lugar: {a.businessAddress}
                               </p>
                             )}
                             {a.client?.phone && (

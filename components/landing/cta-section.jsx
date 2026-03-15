@@ -23,7 +23,7 @@ export default function CTASection() {
             </Link>
           </Button>
         </div>
-        <p className="text-sm mt-8 opacity-75"> Paga una sola vez y disfruta de todas las funciones de Agenda-T de por vida</p>
+        <p className="text-sm mt-8 opacity-75">Usa todas las funciones de Agenda-T gratis</p>
       </div>
     </section>
   )

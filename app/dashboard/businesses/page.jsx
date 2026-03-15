@@ -4,7 +4,7 @@ import Squares from "@/components/squares"
 import Navbar from "@/components/landing/navbar"
 import Footer from "@/components/landing/footer"
 import { db } from "@/lib/db"
-import { collection, addDoc, query, where, getDocs, serverTimestamp, updateDoc, doc, getDoc, setDoc } from "firebase/firestore"
+import { collection, addDoc, query, where, getDocs, serverTimestamp, updateDoc, doc } from "firebase/firestore"
 import { useAuth } from "@/lib/auth-provider"
 import { useEffect, useState } from "react"
 import { useDialog } from "@/components/dialog-provider"
@@ -17,7 +17,6 @@ export default function BusinessesPage() {
   const { user } = useAuth()
   const { showSuccess, showError, showConfirm, showAlert } = useDialog()
   const [items, setItems] = useState([])
-  const [paid, setPaid] = useState(false)
   const [editingServices, setEditingServices] = useState(null)
   const [editingName, setEditingName] = useState(null)
   const [editingAddress, setEditingAddress] = useState(null)
@@ -34,49 +33,9 @@ export default function BusinessesPage() {
   }
 
   useEffect(() => {
-    const init = async () => {
-      if (!user) return
-      try {
-        const u = await getDoc(doc(db, "users", user.uid))
-        if (u.exists()) {
-          setPaid(Boolean(u.data()?.paid))
-        } else {
-          // Crear documento de usuario si no existe
-          await setDoc(doc(db, "users", user.uid), {
-            role: "client",
-            businesses: [],
-            paid: false,
-            createdAt: serverTimestamp(),
-          })
-          setPaid(false)
-        }
-        await load()
-      } catch (error) {
-        console.error("Error loading user data:", error)
-        setPaid(false)
-      }
-    }
-    init()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.uid])
-
-  // Escuchar cambios en el estado de pago
-  useEffect(() => {
     if (!user) return
-    const checkPaidStatus = async () => {
-      try {
-        const u = await getDoc(doc(db, "users", user.uid))
-        if (u.exists()) {
-          setPaid(Boolean(u.data()?.paid))
-        }
-      } catch (error) {
-        console.error("Error checking paid status:", error)
-      }
-    }
-    
-    // Verificar cada 2 segundos si el usuario está en la página
-    const interval = setInterval(checkPaidStatus, 2000)
-    return () => clearInterval(interval)
+    load()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.uid])
 
   const generateUniqueCode = async () => {
@@ -202,7 +161,7 @@ export default function BusinessesPage() {
           <Card className="mb-6">
             <CardContent className="pt-6">
               <div className="flex items-start gap-3">
-                <div className="text-2xl">🔒</div>
+                <div className="text-2xl"></div>
                 <div>
                   <h3 className="font-medium mb-2">Sistema de PINs</h3>
                   <p className="text-sm text-muted-foreground mb-2">
@@ -225,11 +184,6 @@ export default function BusinessesPage() {
               <CardTitle>Crear negocio</CardTitle>
             </CardHeader>
             <CardContent>
-              {!paid && (
-                <div className="mb-4 text-sm text-muted-foreground">
-                  Debes pagar $3 para crear negocios. <Link className="text-primary underline" href="/pago">Ir a pagar</Link>
-                </div>
-              )}
               <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className="text-sm font-medium">Nombre del negocio</label>
@@ -240,7 +194,7 @@ export default function BusinessesPage() {
                   <Input name="address" placeholder="Calle 123 #45-67, Bogotá" className="mt-1" required />
                 </div>
                 <div className="md:col-span-2 flex items-end">
-                  <Button type="submit" className="w-full" disabled={!paid}>Crear negocio</Button>
+                  <Button type="submit" className="w-full">Crear negocio</Button>
                 </div>
               </form>
             </CardContent>
@@ -311,7 +265,7 @@ export default function BusinessesPage() {
                           <div className="space-y-2">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="inline-flex items-center gap-1 text-sm bg-primary/10 text-primary px-3 py-2 rounded-lg border border-primary/20 font-medium">
-                                🔒 PIN: {b.code}
+                                PIN: {b.code}
                               </span>
                               <span className="text-xs text-muted-foreground">(Permanente)</span>
                             </div>

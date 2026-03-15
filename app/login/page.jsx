@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import Link from "next/link"
 import { auth, googleProvider } from "@/lib/firebase"
-import { signInWithEmailAndPassword, signInWithPopup, sendEmailVerification } from "firebase/auth"
+import { signInWithEmailAndPassword, signInWithPopup } from "firebase/auth"
 import { db } from "@/lib/db"
 import { doc, setDoc, serverTimestamp } from "firebase/firestore"
 import { useDialog } from "@/components/dialog-provider"
@@ -16,7 +16,7 @@ import { useFormValidation, ValidationError, ValidationStatus } from "@/componen
 import { useState } from "react"
 
 export default function LoginPage() {
-  const { showEmailVerification, showSuccess, showConfirm, showError } = useDialog()
+  const { showSuccess, showError } = useDialog()
   const { errors, handleBlur, handleChange, hasErrors, isFieldValid, isFieldInvalid, setErrors } = useFormValidation()
   const [isSubmitting, setIsSubmitting] = useState(false)
   
@@ -42,25 +42,11 @@ export default function LoginPage() {
         return
       }
       
-      const userCredential = await signInWithEmailAndPassword(auth, email, password)
-      const user = userCredential.user
-      
-      // Verificar si el email está verificado
-      if (!user.emailVerified) {
-        showConfirm(
-          `Tu cuenta no ha sido verificada. ¿Quieres que te enviemos un nuevo email de verificación?\n\nEmail: ${email}`,
-          "Email no verificado",
-          async () => {
-            await sendEmailVerification(user)
-            showEmailVerification(email)
-          }
-        )
-        return
-      }
-      
+      await signInWithEmailAndPassword(auth, email, password)
+
       showSuccess("Sesión iniciada correctamente")
       setTimeout(() => {
-        window.location.href = "/dashboard"
+        window.location.href = "/empezar"
       }, 1500)
     } catch (error) {
       console.error("Error signing in:", error)
@@ -94,7 +80,7 @@ export default function LoginPage() {
     }, { merge: true })
     showSuccess("Sesión con Google iniciada correctamente")
     setTimeout(() => {
-      window.location.href = "/dashboard"
+      window.location.href = "/empezar"
     }, 1500)
   }
 

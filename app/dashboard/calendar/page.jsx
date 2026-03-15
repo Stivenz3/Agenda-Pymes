@@ -14,7 +14,7 @@ import Link from "next/link"
 import { ChevronLeft, ChevronRight, Calendar, Clock, User, MapPin, X } from "lucide-react"
 
 export default function CalendarPage() {
-  const { user } = useAuth()
+  const { user, loading: authLoading } = useAuth()
   const [appointments, setAppointments] = useState([])
   const [businesses, setBusinesses] = useState([])
   const [selectedBusiness, setSelectedBusiness] = useState("all")
@@ -191,7 +191,18 @@ export default function CalendarPage() {
     }
   }
 
-  // Verificar acceso premium
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="pt-20 px-4 max-w-4xl mx-auto flex-1 pb-20 flex items-center justify-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </main>
+        <Footer />
+      </div>
+    )
+  }
+
   if (!user) {
     return (
       <div className="min-h-screen flex flex-col">
@@ -216,22 +227,6 @@ export default function CalendarPage() {
           <div className="text-center py-12">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
             <p className="text-muted-foreground mt-4">Cargando calendario...</p>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    )
-  }
-
-  if (userData && !userData.paid) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <Navbar />
-        <main className="pt-20 px-4 max-w-4xl mx-auto flex-1 pb-20">
-          <div className="text-center py-12">
-            <h1 className="text-2xl font-bold mb-4">Acceso Premium requerido</h1>
-            <p className="text-muted-foreground mb-6">Esta funcionalidad es solo para dueños de negocios premium.</p>
-            <Button asChild><a href="/pago">Actualizar a Premium ($3)</a></Button>
           </div>
         </main>
         <Footer />

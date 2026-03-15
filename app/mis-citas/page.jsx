@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/lib/auth-provider"
 import { db } from "@/lib/db"
-import { collection, query, where, orderBy, onSnapshot, doc, updateDoc, serverTimestamp, getDoc } from "firebase/firestore"
+import { collection, query, where, onSnapshot, doc, getDoc, updateDoc, serverTimestamp, getDocs, limit } from "firebase/firestore"
 import { useDialog } from "@/components/dialog-provider"
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -18,32 +18,19 @@ import { Label } from "@/components/ui/label"
 import { sendNotificationEvent } from "@/lib/notify"
 
 export default function MisCitasPage() {
-  const { user } = useAuth()
+  const { user, loading: authLoading } = useAuth()
   const { showSuccess, showError } = useDialog()
   const [appointments, setAppointments] = useState([])
   const [loading, setLoading] = useState(true)
+  const [hasBusinesses, setHasBusinesses] = useState(false)
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
   const [selectedAppointment, setSelectedAppointment] = useState(null)
   const [cancelReason, setCancelReason] = useState("")
-  const [userData, setUserData] = useState(null)
 
-  // Cargar datos del usuario
   useEffect(() => {
-    const loadUserData = async () => {
-      if (!user) {
-        setUserData(null)
-        return
-      }
-      try {
-        const userDoc = await getDoc(doc(db, "users", user.uid))
-        if (userDoc.exists()) {
-          setUserData(userDoc.data())
-        }
-      } catch (error) {
-        console.error("Error loading user data:", error)
-      }
-    }
-    loadUserData()
+    if (!user) return
+    const q = query(collection(db, "businesses"), where("ownerUid", "==", user.uid), limit(1))
+    getDocs(q).then((snap) => setHasBusinesses(!snap.empty))
   }, [user])
 
   useEffect(() => {
@@ -60,8 +47,8 @@ export default function MisCitasPage() {
 
     const unsubscribe = onSnapshot(q, async (snapshot) => {
       const appointmentsData = []
-      for (const doc of snapshot.docs) {
-        const appointment = { id: doc.id, ...doc.data() }
+      for (const docSnap of snapshot.docs) {
+        const appointment = { id: docSnap.id, ...docSnap.data() }
         
         // Obtener información del negocio y servicio
         if (appointment.businessId) {
@@ -201,6 +188,23 @@ export default function MisCitasPage() {
     }
   }
 
+  if (authLoading) {
+    return (
+      <div className="relative min-h-screen flex flex-col">
+        <div className="fixed inset-0 z-0">
+          <Squares direction="diagonal" speed={0.3} squareSize={56} borderColor="rgba(112,74,240,0.06)" hoverFillColor="rgba(112,74,240,0.03)" />
+        </div>
+        <div className="relative z-10 flex flex-col min-h-screen">
+          <Navbar />
+          <main className="pt-20 px-4 max-w-4xl mx-auto flex-1 pb-20 flex items-center justify-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+          </main>
+          <Footer />
+        </div>
+      </div>
+    )
+  }
+
   if (!user) {
     return (
       <div className="relative min-h-screen flex flex-col">
@@ -237,17 +241,16 @@ export default function MisCitasPage() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Mis Citas</h1>
           <p className="text-muted-foreground">
-            Gestiona tus citas pendientes y confirmadas
+            Gestiona tus citas pendientes y confirmadas (como cliente)
           </p>
           
-          {/* Sección para usuarios premium */}
-          {userData?.paid && (
+          {hasBusinesses && (
             <div className="mt-4 p-4 bg-primary/5 border border-primary/20 rounded-lg">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-semibold text-foreground">Dueño de Negocio</h3>
+                  <h3 className="font-semibold text-foreground">También eres dueño de negocio</h3>
                   <p className="text-sm text-muted-foreground">
-                    También puedes administrar las citas de tus negocios
+                    Administra las citas dentro tus negocios
                   </p>
                 </div>
                 <Button asChild>

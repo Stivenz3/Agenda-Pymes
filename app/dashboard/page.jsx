@@ -5,59 +5,51 @@ import Navbar from "@/components/landing/navbar"
 import Footer from "@/components/landing/footer"
 import { useAuth } from "@/lib/auth-provider"
 import { db } from "@/lib/db"
-import { doc, getDoc } from "firebase/firestore"
+import { collection, query, where, getDocs, limit } from "firebase/firestore"
 import { useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Lock, Crown } from "lucide-react"
 import Link from "next/link"
+import { Crown, Calendar, Building2 } from "lucide-react"
 
 export default function DashboardPage() {
-  const { user } = useAuth()
-  const [userData, setUserData] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const { user, loading: authLoading } = useAuth()
+  const [hasBusinesses, setHasBusinesses] = useState(null)
 
-  // Cargar datos del usuario
   useEffect(() => {
-    const loadUserData = async () => {
-      if (!user) {
-        setUserData(null)
-        setLoading(false)
-        return
-      }
-      try {
-        const userDoc = await getDoc(doc(db, "users", user.uid))
-        if (userDoc.exists()) {
-          setUserData(userDoc.data())
-        } else {
-          setUserData({ paid: false })
-        }
-      } catch (error) {
-        console.error("Error loading user data:", error)
-        setUserData({ paid: false })
-      } finally {
-        setLoading(false)
-      }
-    }
-    loadUserData()
+    if (!user) return
+    const q = query(
+      collection(db, "businesses"),
+      where("ownerUid", "==", user.uid),
+      limit(1)
+    )
+    getDocs(q).then((snap) => setHasBusinesses(!snap.empty))
   }, [user])
 
-  const isPremium = userData?.paid
-
-  if (loading) {
+  if (authLoading) {
     return (
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="pt-20 px-4 max-w-6xl mx-auto flex-1 pb-20">
-          <div className="text-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-            <p className="text-muted-foreground mt-4">Cargando...</p>
-          </div>
+        <main className="pt-20 px-4 max-w-6xl mx-auto flex-1 pb-20 flex items-center justify-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
         </main>
         <Footer />
       </div>
     )
   }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="pt-20 px-4 max-w-6xl mx-auto flex-1 pb-20 flex items-center justify-center">
+          <p className="text-muted-foreground mb-4">Necesitas iniciar sesión para acceder al panel.</p>
+          <a href="/login" className="text-primary font-medium underline">Iniciar sesión</a>
+        </main>
+        <Footer />
+      </div>
+    )
+  }
+
+  const showWelcome = hasBusinesses === false
 
   return (
     <div className="relative min-h-screen flex flex-col">
@@ -67,11 +59,35 @@ export default function DashboardPage() {
       <div className="relative z-10 flex flex-col min-h-screen">
         <Navbar />
         <main className="pt-20 px-4 max-w-6xl mx-auto flex-1 pb-20">
-          <h1 className="text-3xl font-bold mb-6">Panel</h1>
-          <p className="text-muted-foreground mb-8">Bienvenido {user?.email}</p>
-          
+          <h1 className="text-3xl font-bold mb-2">Panel</h1>
+          <p className="text-muted-foreground mb-8">Bienvenido, {user?.email}</p>
+
+          {showWelcome && (
+            <>
+              <p className="text-muted-foreground mb-6">Elige qué quieres hacer:</p>
+              <div className="grid md:grid-cols-2 gap-6 mb-10 max-w-2xl">
+                <Link
+                  href="/reservar"
+                  className="p-6 rounded-xl border-2 border-primary/20 bg-card hover:bg-accent hover:border-primary/40 transition flex flex-col gap-2"
+                >
+                  <Calendar className="w-10 h-10 text-primary" />
+                  <span className="font-semibold text-lg">Reservar una cita</span>
+                  <span className="text-sm text-muted-foreground">Como cliente, con el PIN de un negocio</span>
+                </Link>
+                <Link
+                  href="/dashboard/businesses"
+                  className="p-6 rounded-xl border-2 border-primary/20 bg-card hover:bg-accent hover:border-primary/40 transition flex flex-col gap-2"
+                >
+                  <Building2 className="w-10 h-10 text-primary" />
+                  <span className="font-semibold text-lg">Crear mi negocio</span>
+                  <span className="text-sm text-muted-foreground">Registra tu negocio y recibe reservas</span>
+                </Link>
+              </div>
+              <p className="text-sm text-muted-foreground mb-6">O accede al panel completo:</p>
+            </>
+          )}
+
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* Funcionalidades básicas - siempre visibles */}
             <a href="/dashboard/businesses" className="p-4 rounded-lg border bg-card hover:bg-accent transition">
               <div className="font-semibold mb-2 flex items-center gap-2">
                 🏢 Negocios
@@ -86,91 +102,21 @@ export default function DashboardPage() {
               </div>
               <div className="text-sm text-muted-foreground">Agenda, consulta y administra</div>
             </a>
-            
-            {/* Funcionalidades premium */}
-            {isPremium ? (
-              <>
-                <a href="/dashboard/calendar" className="p-4 rounded-lg border bg-card hover:bg-accent transition">
-                  <div className="font-semibold mb-2 flex items-center gap-2">
-                    📊 Calendario Avanzado
-                    <Crown className="w-4 h-4 text-yellow-500" />
-                  </div>
-                  <div className="text-sm text-muted-foreground">Vista de calendario completa</div>
-                </a>
-                <a href="/dashboard/analytics" className="p-4 rounded-lg border bg-card hover:bg-accent transition">
-                  <div className="font-semibold mb-2 flex items-center gap-2">
-                    📈 Métricas y Reportes
-                    <Crown className="w-4 h-4 text-yellow-500" />
-                  </div>
-                  <div className="text-sm text-muted-foreground">Analiza el rendimiento</div>
-                </a>
-              </>
-            ) : (
-              <>
-                {/* Calendario Avanzado - Blur */}
-                <div className="relative p-4 rounded-lg border bg-card">
-                  <div className="blur-sm">
-                    <div className="font-semibold mb-2 flex items-center gap-2">
-                      📊 Calendario Avanzado
-                      <Crown className="w-4 h-4 text-yellow-500" />
-                    </div>
-                    <div className="text-sm text-muted-foreground">Vista de calendario completa</div>
-                  </div>
-                  <div className="absolute inset-0 flex items-center justify-center bg-background/80 rounded-lg">
-                    <div className="text-center">
-                      <Lock className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                      <p className="text-sm font-medium mb-2">Funcionalidad Premium</p>
-                      <Button size="sm" asChild>
-                        <Link href="/pago">Desbloquear por $3</Link>
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Métricas y Reportes - Blur */}
-                <div className="relative p-4 rounded-lg border bg-card">
-                  <div className="blur-sm">
-                    <div className="font-semibold mb-2 flex items-center gap-2">
-                      📈 Métricas y Reportes
-                      <Crown className="w-4 h-4 text-yellow-500" />
-                    </div>
-                    <div className="text-sm text-muted-foreground">Analiza el rendimiento</div>
-                  </div>
-                  <div className="absolute inset-0 flex items-center justify-center bg-background/80 rounded-lg">
-                    <div className="text-center">
-                      <Lock className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                      <p className="text-sm font-medium mb-2">Funcionalidad Premium</p>
-                      <Button size="sm" asChild>
-                        <Link href="/pago">Desbloquear por $3</Link>
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </>
-            )}
+            <a href="/dashboard/calendar" className="p-4 rounded-lg border bg-card hover:bg-accent transition">
+              <div className="font-semibold mb-2 flex items-center gap-2">
+                📊 Calendario
+                <Crown className="w-4 h-4 text-yellow-500" />
+              </div>
+              <div className="text-sm text-muted-foreground">Vista de calendario completa</div>
+            </a>
+            <a href="/dashboard/analytics" className="p-4 rounded-lg border bg-card hover:bg-accent transition">
+              <div className="font-semibold mb-2 flex items-center gap-2">
+                📈 Métricas
+                <Crown className="w-4 h-4 text-yellow-500" />
+              </div>
+              <div className="text-sm text-muted-foreground">Analiza el rendimiento</div>
+            </a>
           </div>
-
-          {/* Banner de upgrade para usuarios no premium */}
-          {!isPremium && (
-            <Card className="mt-8 border-primary/20 bg-primary/5">
-              <CardContent className="pt-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <Crown className="w-8 h-8 text-primary" />
-                    <div>
-                      <h3 className="font-semibold text-lg">Desbloquea todas las funcionalidades</h3>
-                      <p className="text-sm text-muted-foreground">
-                        Accede a métricas avanzadas, calendario inteligente y más por solo $3 USD
-                      </p>
-                    </div>
-                  </div>
-                  <Button asChild>
-                    <Link href="/pago">Actualizar a Premium</Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          )}
         </main>
         <Footer />
       </div>
