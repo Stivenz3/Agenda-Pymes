@@ -19,19 +19,20 @@ export default function LoginPage() {
   const { showSuccess, showError } = useDialog()
   const { errors, handleBlur, handleChange, hasErrors, isFieldValid, isFieldInvalid, setErrors } = useFormValidation()
   const [isSubmitting, setIsSubmitting] = useState(false)
-  
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setIsSubmitting(true)
-    
+
     try {
-      const form = e.currentTarget
-      const email = form.email.value
-      const password = form.password.value
+      const emailVal = email.trim()
+      const passwordVal = password
       
       // Validar campos antes de enviar
-      const emailError = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'Formato de email inválido' : null
-      const passwordError = password.length < 6 ? 'La contraseña debe tener al menos 6 caracteres' : null
+      const emailError = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal) ? 'Formato de email inválido' : null
+      const passwordError = passwordVal.length < 6 ? 'La contraseña debe tener al menos 6 caracteres' : null
       
       if (emailError || passwordError) {
         setErrors({
@@ -42,7 +43,7 @@ export default function LoginPage() {
         return
       }
       
-      await signInWithEmailAndPassword(auth, email, password)
+      await signInWithEmailAndPassword(auth, emailVal, passwordVal)
 
       showSuccess("Sesión iniciada correctamente")
       setTimeout(() => {
@@ -99,7 +100,7 @@ export default function LoginPage() {
                 <CardTitle className="text-2xl">Iniciar sesión</CardTitle>
               </CardHeader>
               <CardContent>
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
                   <div>
                     <label className="text-sm font-medium">Email</label>
                     <Input 
@@ -108,13 +109,15 @@ export default function LoginPage() {
                       required 
                       placeholder="tu@email.com" 
                       className="mt-1" 
+                      value={email}
+                      onChange={(e) => { setEmail(e.target.value); handleChange(e) }}
                       onBlur={handleBlur}
-                      onChange={handleChange}
                       autoComplete="off"
                       autoCorrect="off"
                       autoCapitalize="off"
                       spellCheck="false"
-                      defaultValue=""
+                      data-lpignore="true"
+                      data-form-type="other"
                     />
                     <ValidationError error={errors.email} />
                     <ValidationStatus isValid={isFieldValid('email')} isInvalid={isFieldInvalid('email')} />
@@ -127,13 +130,15 @@ export default function LoginPage() {
                       required 
                       placeholder="••••••••" 
                       className="mt-1" 
+                      value={password}
+                      onChange={(e) => { setPassword(e.target.value); handleChange(e) }}
                       onBlur={handleBlur}
-                      onChange={handleChange}
-                      autoComplete="off"
+                      autoComplete="new-password"
                       autoCorrect="off"
                       autoCapitalize="off"
                       spellCheck="false"
-                      defaultValue=""
+                      data-lpignore="true"
+                      data-form-type="other"
                     />
                     <ValidationError error={errors.password} />
                     <ValidationStatus isValid={isFieldValid('password')} isInvalid={isFieldInvalid('password')} />
