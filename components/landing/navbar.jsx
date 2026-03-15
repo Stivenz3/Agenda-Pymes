@@ -69,7 +69,7 @@ export default function Navbar() {
             )}
             {user && (
               <Link href="/mis-negocios" className="text-sm font-medium hover:text-primary transition-colors">
-                Mis negocios
+                Favoritos
               </Link>
             )}
             <Link href="/contacto" className="text-sm font-medium hover:text-primary transition-colors">
